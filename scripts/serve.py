@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -23,6 +24,8 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
+
+from tinybench.models.ollama_backend import check_ollama_daemon
 
 
 def find_cloudflared() -> str | None:
@@ -48,6 +51,34 @@ def main():
     print("  🚀 TinyBench Local Inference & Hardware API Server", flush=True)
     print(f"  📍 Host: http://{args.host}:{args.port}", flush=True)
     print("=" * 70, flush=True)
+
+    ollama_proc = None
+    ollama_ok, ollama_msg = check_ollama_daemon(timeout=1.5)
+    if ollama_ok:
+        print(f"\n  [Ollama] {ollama_msg}", flush=True)
+    else:
+        ollama_bin = shutil.which("ollama")
+        if ollama_bin:
+            print("\n  [Ollama] Starting local Ollama daemon (ollama serve)...", flush=True)
+            try:
+                ollama_proc = subprocess.Popen(
+                    [ollama_bin, "serve"],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
+                for _ in range(20):
+                    time.sleep(0.5)
+                    ollama_ok, ollama_msg = check_ollama_daemon(timeout=1.0)
+                    if ollama_ok:
+                        break
+                if ollama_ok:
+                    print(f"  [Ollama] {ollama_msg}", flush=True)
+                else:
+                    print("  [Ollama] Started process, still initializing...", flush=True)
+            except Exception as e:
+                print(f"  [Ollama] Could not start ollama serve: {e}", flush=True)
+        else:
+            print("\n  [Ollama] 'ollama' not found in PATH. Transformers CPU and Mock backends remain available.", flush=True)
 
     tunnel_proc = None
     tunnel_url = None
@@ -100,9 +131,13 @@ def main():
         uvicorn.run(app, host=args.host, port=args.port, log_level="info")
     finally:
         if tunnel_proc:
-            print("\n  🛑 Shutting down Cloudflare Tunnel...")
+            print("\n  Shutting down Cloudflare Tunnel...")
             tunnel_proc.terminate()
             tunnel_proc.wait()
+        if ollama_proc:
+            print("  Shutting down Ollama daemon...")
+            ollama_proc.terminate()
+            ollama_proc.wait()
 
 
 if __name__ == "__main__":

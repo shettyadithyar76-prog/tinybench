@@ -312,13 +312,15 @@ class OllamaModelAdapter(BaseModelAdapter):
         if config.stop_sequences:
             options["stop"] = config.stop_sequences
 
-        payload = {
+        payload: dict[str, Any] = {
             "model": self.model_id,
             "prompt": prompt,
             "stream": True,
             "keep_alive": "10m",
             "options": options,
         }
+        if num_predict <= 128:
+            payload["think"] = False
 
         t0 = time.perf_counter()
         try:
