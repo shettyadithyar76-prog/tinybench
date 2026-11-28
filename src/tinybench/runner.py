@@ -93,11 +93,13 @@ class BenchmarkRunner:
     def run(
         self,
         progress_callback: Callable[[int, int, TaskResult], None] | None = None,
+        status_callback: Callable[[str, dict[str, Any]], None] | None = None,
     ) -> RunResult:
         """Run the evaluation suite end-to-end.
 
         Args:
             progress_callback: Optional callable receiving (current_index, total_count, latest_task_result).
+            status_callback: Optional callable receiving (phase, metadata) during load and task start.
 
         Returns:
             Structured RunResult containing full metrics, per-task outputs, and system metadata.
@@ -124,6 +126,9 @@ class BenchmarkRunner:
         mem_tracker = MemoryTracker()
         mem_tracker.start()
 
+        if status_callback:
+            status_callback("loading_model", {"model_id": self.config.model_name})
+
         init_duration = 0.0
         try:
             init_duration = adapter.load()
@@ -131,16 +136,29 @@ class BenchmarkRunner:
             logger.error(f"Failed to load model {self.config.model_name}: {exc}")
             raise
 
+        total_items = len(items)
+        if status_callback:
+            status_callback("model_loaded", {
+                "model_id": self.config.model_name,
+                "init_duration": init_duration,
+                "total_tasks": total_items,
+            })
+
         mem_tracker.sample()
 
         task_results: list[TaskResult] = []
         latencies: list[float] = []
         failed_count = 0
 
-        total_items = len(items)
-
         # 4. Iterate over benchmark tasks
         for idx, item in enumerate(items, start=1):
+            if status_callback:
+                status_callback("running_task", {
+                    "current": idx,
+                    "total": total_items,
+                    "task_id": item.task_id,
+                    "category": item.category,
+                })
             t_res = self._evaluate_single_task(adapter, item)
             task_results.append(t_res)
 

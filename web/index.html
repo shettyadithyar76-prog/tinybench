@@ -275,13 +275,14 @@
       const [isBenchmarking, setIsBenchmarking] = useState(false);
       const [execProgress, setExecProgress] = useState(0);
       const [execLogs, setExecLogs] = useState([]);
+      const [execPhaseMessage, setExecPhaseMessage] = useState("");
 
       const [ollamaUrl, setOllamaUrl] = useState("http://localhost:11434");
       const [ollamaStatus, setOllamaStatus] = useState("idle");
 
       const [benchmarkScope, setBenchmarkScope] = useState(5);
       const [benchmarkTemp, setBenchmarkTemp] = useState(0.0);
-      const [benchmarkMaxTokens, setBenchmarkMaxTokens] = useState(384);
+      const [benchmarkMaxTokens, setBenchmarkMaxTokens] = useState(128);
       const [liveHardwareTelemetry, setLiveHardwareTelemetry] = useState(null);
 
       const [backendUrl, setBackendUrl] = useState(() => {
@@ -494,6 +495,7 @@
         setIsBenchmarking(true);
         setExecProgress(0);
         setExecLogs([]);
+        setExecPhaseMessage(`Starting ${targetModel.name}...`);
 
         if (backendStatus === "connected") {
           try {
@@ -519,9 +521,17 @@
             eventSource.onmessage = (event) => {
               try {
                 const parsed = JSON.parse(event.data);
-                if (parsed.event === "progress") {
+                if (parsed.event === "connected" && parsed.data?.execution) {
+                  const ex = parsed.data.execution;
+                  if (ex.status_message) setExecPhaseMessage(ex.status_message);
+                  if (ex.total) setExecProgress(Math.round(((ex.progress || 0) / ex.total) * 100));
+                  if (ex.recent_results?.length) setExecLogs(ex.recent_results);
+                } else if (parsed.event === "phase") {
+                  if (parsed.data?.status_message) setExecPhaseMessage(parsed.data.status_message);
+                } else if (parsed.event === "progress") {
                   const { current, total, task, system } = parsed.data;
                   setExecProgress(Math.round((current / total) * 100));
+                  setExecPhaseMessage(`Completed task ${current}/${total} (${task.task_id})`);
                   setExecLogs(prev => [...prev, task]);
                   if (system) setLiveHardwareTelemetry(system);
                 } else if (parsed.event === "ping") {
@@ -530,11 +540,13 @@
                   eventSource.close();
                   setIsBenchmarking(false);
                   setExecProgress(100);
+                  setExecPhaseMessage("Benchmark completed.");
                   connectBackend(cleanUrl);
                   setActiveRunId(parsed.data.run_id);
                 } else if (parsed.event === "error" || parsed.event === "cancelled") {
                   eventSource.close();
                   setIsBenchmarking(false);
+                  setExecPhaseMessage("");
                   alert(`Benchmark run ${parsed.event}: ${parsed.data?.error || ''}`);
                 }
               } catch (e) {
@@ -544,15 +556,20 @@
 
             eventSource.onerror = () => {
               eventSource.close();
+              let pollErrors = 0;
               const pollInterval = setInterval(async () => {
                 try {
-                  const statusRes = await fetch(`${cleanUrl}/api/benchmark/status`);
+                  const statusRes = await fetch(`${cleanUrl}/api/benchmark/status`, {
+                    signal: AbortSignal.timeout(5000)
+                  });
                   if (statusRes.ok) {
+                    pollErrors = 0;
                     const st = await statusRes.json();
+                    if (st.status_message) setExecPhaseMessage(st.status_message);
                     if (st.status === "completed" || st.status === "error" || st.status === "cancelled") {
                       clearInterval(pollInterval);
                       setIsBenchmarking(false);
-                      setExecProgress(100);
+                      if (st.status === "completed") setExecProgress(100);
                       connectBackend(cleanUrl);
                       if (st.run_id) setActiveRunId(st.run_id);
                     } else if (st.status === "running") {
@@ -561,10 +578,14 @@
                     }
                   }
                 } catch (_) {
-                  clearInterval(pollInterval);
-                  setIsBenchmarking(false);
+                  pollErrors += 1;
+                  if (pollErrors >= 5) {
+                    clearInterval(pollInterval);
+                    setIsBenchmarking(false);
+                    setExecPhaseMessage("Lost connection to backend.");
+                  }
                 }
-              }, 1000);
+              }, 1500);
             };
             return;
           } catch (backendErr) {
@@ -1158,7 +1179,7 @@
                             <span className="font-bold">{benchmarkMaxTokens}</span>
                           </div>
                           <input
-                            type="range" min="128" max="512" step="64"
+                            type="range" min="64" max="512" step="64"
                             value={benchmarkMaxTokens}
                             onChange={e => setBenchmarkMaxTokens(parseInt(e.target.value))}
                             className="w-full accent-[#A3FF00]"
@@ -1218,7 +1239,9 @@
                       </div>
                       <div className={`p-3 rounded-md border font-mono text-xs max-h-64 overflow-y-auto space-y-1.5 ${subSurfaceCls}`}>
                         {execLogs.length === 0 ? (
-                          <div className={`text-center py-8 ${mutedText}`}>Awaiting benchmark launch...</div>
+                          <div className={`text-center py-8 ${mutedText}`}>
+                            {isBenchmarking && execPhaseMessage ? execPhaseMessage : "Awaiting benchmark launch..."}
+                          </div>
                         ) : (
                           execLogs.map((log, i) => (
                             <div key={i} className="flex justify-between items-center text-[11px] py-1 border-b border-white/5 last:border-none">

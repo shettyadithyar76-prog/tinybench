@@ -253,3 +253,36 @@ def test_ollama_reasoning_and_thinking_extraction(monkeypatch):
     assert "Paris" in res3.text
     assert "<think>" not in res3.text
 
+
+def test_ollama_streaming_and_token_budget(monkeypatch):
+    """Verify Ollama adapter streams NDJSON chunks and respects max_new_tokens."""
+    import json
+
+    adapter = OllamaModelAdapter(model_id="gemma4:e2b", base_url="http://127.0.0.1:11434")
+    adapter._is_loaded = True
+    captured_payload = {}
+
+    class StreamResp:
+        status = 200
+        def __init__(self, lines):
+            self._lines = [json.dumps(ln).encode("utf-8") + b"\n" for ln in lines]
+        def __iter__(self):
+            return iter(self._lines)
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            pass
+
+    def fake_urlopen(req, timeout=60.0):
+        captured_payload.update(json.loads(req.data.decode("utf-8")))
+        return StreamResp([
+            {"response": "A", "done": False},
+            {"response": "", "done": True, "prompt_eval_count": 12, "eval_count": 2, "eval_duration": 100000000, "done_reason": "stop"},
+        ])
+
+    monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
+    res = adapter.generate("Speed of light?", GenerationConfig(max_new_tokens=64))
+    assert res.text == "A"
+    assert captured_payload["stream"] is True
+    assert captured_payload["options"]["num_predict"] == 64
+

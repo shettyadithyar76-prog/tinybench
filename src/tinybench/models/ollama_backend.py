@@ -25,7 +25,7 @@ logger = logging.getLogger(__name__)
 
 def get_ollama_base_url() -> str:
     """Retrieve effective Ollama daemon endpoint URL from environment or default."""
-    url = os.environ.get("OLLAMA_HOST") or os.environ.get("OLLAMA_BASE_URL") or "http://localhost:11434"
+    url = os.environ.get("OLLAMA_HOST") or os.environ.get("OLLAMA_BASE_URL") or "http://127.0.0.1:11434"
     if not url.startswith(("http://", "https://")):
         url = f"http://{url}"
     return url.rstrip("/")
@@ -118,10 +118,6 @@ def is_ollama_model_installed(
 ) -> bool:
     """Verify whether a specific model tag is already pulled and available in Ollama."""
     effective_url = (base_url or get_ollama_base_url()).rstrip("/")
-    is_running, _ = check_ollama_daemon(effective_url, timeout=timeout)
-    if not is_running:
-        return False
-
     url = f"{effective_url}/api/tags"
     try:
         req = urllib.request.Request(url, method="GET")
@@ -286,7 +282,7 @@ class OllamaModelAdapter(BaseModelAdapter):
                 headers={"Content-Type": "application/json"},
                 method="POST",
             )
-            with urllib.request.urlopen(req, timeout=30.0) as resp:
+            with urllib.request.urlopen(req, timeout=120.0) as resp:
                 if resp.status == 200:
                     self._is_loaded = True
                     self.load_duration = round(time.perf_counter() - t0, 4)
@@ -305,12 +301,7 @@ class OllamaModelAdapter(BaseModelAdapter):
             # Auto-verify load
             self.load()
 
-        # In Ollama 0.40+, models like Gemma 4 and DeepSeek-R1 emit extensive chain-of-thought tokens
-        # into a dedicated 'thinking' field (or internal <think> tag) before generating the final response.
-        # Ensure sufficient token budget (at least 384 tokens) so reasoning models do not exhaust tokens mid-thought.
         num_predict = config.max_new_tokens
-        if num_predict < 384:
-            num_predict = max(config.max_new_tokens, 384)
 
         options: dict[str, Any] = {
             "num_predict": num_predict,
@@ -324,7 +315,8 @@ class OllamaModelAdapter(BaseModelAdapter):
         payload = {
             "model": self.model_id,
             "prompt": prompt,
-            "stream": False,
+            "stream": True,
+            "keep_alive": "10m",
             "options": options,
         }
 
@@ -337,11 +329,34 @@ class OllamaModelAdapter(BaseModelAdapter):
                 headers={"Content-Type": "application/json"},
                 method="POST",
             )
-            with urllib.request.urlopen(req, timeout=120.0) as resp:
+            with urllib.request.urlopen(req, timeout=60.0) as resp:
                 if resp.status != 200:
                     raise ModelInferenceError(f"Ollama API returned HTTP {resp.status}")
-                raw_bytes = resp.read()
-                data = json.loads(raw_bytes.decode("utf-8"))
+                if hasattr(resp, "__iter__"):
+                    response_parts: list[str] = []
+                    thinking_parts: list[str] = []
+                    data = {}
+                    for raw_line in resp:
+                        if not raw_line:
+                            continue
+                        chunk = json.loads(raw_line.decode("utf-8"))
+                        if "response" in chunk and chunk["response"]:
+                            response_parts.append(chunk["response"])
+                        if "thinking" in chunk and chunk["thinking"]:
+                            thinking_parts.append(chunk["thinking"])
+                        if chunk.get("done"):
+                            data = chunk
+                    if not data:
+                        data = {"response": "".join(response_parts), "thinking": "".join(thinking_parts)}
+                    else:
+                        data.setdefault("response", "".join(response_parts))
+                        if not data.get("response") and response_parts:
+                            data["response"] = "".join(response_parts)
+                        if not data.get("thinking") and thinking_parts:
+                            data["thinking"] = "".join(thinking_parts)
+                else:
+                    raw_bytes = resp.read()
+                    data = json.loads(raw_bytes.decode("utf-8"))
 
             wall_latency = round(time.perf_counter() - t0, 4)
             raw_response = data.get("response", "").strip()

@@ -191,6 +191,8 @@ class TransformersModelAdapter(BaseModelAdapter):
         try:
             import torch
             from transformers import AutoModelForCausalLM, AutoTokenizer
+            physical_cores = psutil.cpu_count(logical=False) or 4
+            torch.set_num_threads(physical_cores)
         except ImportError as err:
             raise ModelLoadError(
                 f"Transformers and PyTorch are required to run {self.model_id}: {err}"
@@ -294,6 +296,7 @@ class TransformersModelAdapter(BaseModelAdapter):
 
             gen_kwargs: dict[str, Any] = {
                 "max_new_tokens": config.max_new_tokens,
+                "max_time": 120.0,
                 "pad_token_id": self.tokenizer.pad_token_id,
                 "eos_token_id": self.tokenizer.eos_token_id,
             }

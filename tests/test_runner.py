@@ -17,15 +17,22 @@ def test_runner_end_to_end(sample_jsonl_file: Path):
     runner = BenchmarkRunner(cfg)
 
     progress_events: list[tuple[int, int]] = []
+    phase_events: list[str] = []
 
     def on_prog(curr: int, total: int, res: TaskResult):
         progress_events.append((curr, total))
         assert isinstance(res, TaskResult)
 
-    result = runner.run(progress_callback=on_prog)
+    def on_status(phase: str, meta: dict):
+        phase_events.append(phase)
+
+    result = runner.run(progress_callback=on_prog, status_callback=on_status)
 
     # Verify execution counts
     assert len(progress_events) == 5
+    assert phase_events[0] == "loading_model"
+    assert phase_events[1] == "model_loaded"
+    assert phase_events.count("running_task") == 5
     assert result.total_examples == 5
     assert result.successful_examples == 5
     assert result.failed_examples == 0

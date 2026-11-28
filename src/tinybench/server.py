@@ -55,6 +55,8 @@ db = RunDatabase(RUNS_DIR)
 execution_lock = threading.Lock()
 active_execution: dict[str, Any] = {
     "status": "idle",  # idle, running, completed, error, cancelled
+    "phase": "idle",
+    "status_message": "",
     "run_id": None,
     "model_id": None,
     "progress": 0,
@@ -156,7 +158,10 @@ async def api_models(request: Request) -> JSONResponse:
     try:
         for m in ModelRegistry.list_available_models():
             try:
-                is_inst = is_model_installed(m.model_id)
+                if m.supported_runtime == "ollama" and not ollama_ok:
+                    is_inst = False
+                else:
+                    is_inst = is_model_installed(m.model_id)
             except Exception:
                 is_inst = False
 
@@ -270,11 +275,28 @@ def _execute_benchmark_thread(config: BenchmarkConfig, selected_categories: list
             "total_tasks": total_items,
         })
 
+        def status_cb(phase: str, meta: dict[str, Any]):
+            with execution_lock:
+                if active_execution.get("should_cancel"):
+                    raise KeyboardInterrupt("Benchmark cancelled by user.")
+                if phase == "loading_model":
+                    msg = f"Loading {meta.get('model_id', config.model_name)} into memory..."
+                elif phase == "model_loaded":
+                    msg = f"Model loaded in {meta.get('init_duration', 0):.1f}s. Starting evaluation..."
+                elif phase == "running_task":
+                    msg = f"Evaluating task {meta.get('current', 1)}/{meta.get('total', total_items)} ({meta.get('task_id', '')})..."
+                else:
+                    msg = phase
+                active_execution["phase"] = phase
+                active_execution["status_message"] = msg
+            broadcast_event("phase", {"phase": phase, "status_message": msg, **meta})
+
         def progress_cb(current: int, total: int, task_res: TaskResult):
             with execution_lock:
                 if active_execution.get("should_cancel"):
                     raise KeyboardInterrupt("Benchmark cancelled by user.")
                 active_execution["progress"] = current
+                active_execution["status_message"] = f"Completed task {current}/{total} ({task_res.task_id})"
                 active_execution["latest_result"] = task_res.model_dump()
                 active_execution["recent_results"].append(task_res.model_dump())
                 active_execution["current_task"] = {
@@ -294,7 +316,7 @@ def _execute_benchmark_thread(config: BenchmarkConfig, selected_categories: list
             })
 
         runner = BenchmarkRunner(config)
-        run_result = runner.run(progress_callback=progress_cb)
+        run_result = runner.run(progress_callback=progress_cb, status_callback=status_cb)
 
         # Save to database
         db.save_run(run_result)
@@ -338,9 +360,30 @@ async def api_benchmark_start(request: Request) -> JSONResponse:
     model_id = body.get("model_id", "mock")
     limit = int(body.get("limit", 5))
     temperature = float(body.get("temperature", 0.0))
-    max_tokens = int(body.get("max_tokens", 384))
+    max_tokens = int(body.get("max_tokens", 128))
     seed = int(body.get("seed", 42))
     categories = body.get("categories", None)
+
+    if not str(model_id).startswith("mock"):
+        try:
+            adapter = ModelRegistry.get_adapter(model_id)
+            meta = adapter.get_metadata()
+            if meta.backend_type == "ollama":
+                ollama_ok, ollama_msg = check_ollama_daemon(timeout=1.5)
+                if not ollama_ok:
+                    return JSONResponse({"error": ollama_msg}, status_code=400)
+                if not is_model_installed(adapter.model_id):
+                    return JSONResponse(
+                        {"error": f"Model '{adapter.model_id}' is not pulled in Ollama. Run: ollama pull {adapter.model_id}"},
+                        status_code=400,
+                    )
+            elif meta.backend_type == "transformers_cpu" and not is_model_installed(adapter.model_id):
+                return JSONResponse(
+                    {"error": f"Model '{adapter.model_id}' is not cached locally yet. Download it first before benchmarking."},
+                    status_code=400,
+                )
+        except Exception as exc:
+            return JSONResponse({"error": str(exc)}, status_code=400)
 
     with execution_lock:
         if active_execution["status"] == "running":
@@ -349,6 +392,8 @@ async def api_benchmark_start(request: Request) -> JSONResponse:
         run_id = f"run_{datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d_%H%M%S')}_{model_id.replace(':', '_').replace('/', '_')}"
         active_execution = {
             "status": "running",
+            "phase": "initializing",
+            "status_message": f"Preparing {model_id}...",
             "run_id": run_id,
             "model_id": model_id,
             "progress": 0,
@@ -427,11 +472,21 @@ async def api_benchmark_stream(request: Request) -> StreamingResponse:
     async def event_generator():
         # Send initial status
         try:
+            with execution_lock:
+                exec_snapshot = {
+                    "status": active_execution["status"],
+                    "phase": active_execution.get("phase", "idle"),
+                    "status_message": active_execution.get("status_message", ""),
+                    "progress": active_execution.get("progress", 0),
+                    "total": active_execution.get("total", 0),
+                    "recent_results": list(active_execution.get("recent_results", [])),
+                }
             init_payload = json.dumps({
                 "event": "connected",
                 "timestamp": time.time(),
                 "data": {
-                    "active_execution": active_execution["status"],
+                    "active_execution": exec_snapshot["status"],
+                    "execution": exec_snapshot,
                     "system": get_system_hardware(),
                 }
             })
