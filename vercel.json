@@ -14,7 +14,13 @@
     },
     {
       "src": "/(.*)",
-      "dest": "/web/$1"
+      "dest": "/web/$1",
+      "check": true
+    },
+    {
+      "src": "/.*",
+      "status": 404,
+      "dest": "/web/404.html"
     }
   ]
 }
