@@ -1,8 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth dark">
+<html lang="en" data-type="software" class="scroll-smooth dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
   <title>TinyBench — Local Open-Weight LLM Benchmarking Platform</title>
   <meta name="description" content="Production-grade open-weight AI benchmarking platform for edge and CPU hardware. Deterministic exact-match scoring, instruction compliance, latency tracking, and resident memory profiling.">
   <link rel="canonical" href="https://tinybench.vercel.app/" />
@@ -24,12 +26,12 @@
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <!-- Fonts: Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Tailwind CSS CDN with Custom Tokens -->
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -40,70 +42,32 @@
             lime: {
               accent: '#A3FF00',
               glow: '#B5FF26',
-              dark: '#68A800',
-              soft: 'rgba(163, 255, 0, 0.12)',
-              border: 'rgba(163, 255, 0, 0.28)',
+              deep: '#68A800',
             },
             app: {
-              canvasDark: '#080C07',
-              surfaceDark: '#0F160E',
-              elevatedDark: '#162214',
-              borderDark: 'rgba(255, 255, 255, 0.08)',
-              borderDarkHover: 'rgba(163, 255, 0, 0.35)',
-              textDark: '#F8FAFC',
-              textDarkMuted: '#94A3B8',
-              textDarkSub: '#64748B',
-
-              canvasLight: '#F8FAF5',
+              canvasDark: '#0B0D0B',
+              surfaceDark: '#121612',
+              elevatedDark: '#181D18',
+              canvasLight: '#F7F9F6',
               surfaceLight: '#FFFFFF',
-              elevatedLight: '#F1F5EB',
-              borderLight: '#E2E8DA',
-              borderLightHover: 'rgba(100, 160, 30, 0.40)',
-              textLight: '#0F172A',
-              textLightMuted: '#475569',
-              textLightSub: '#64748B',
+              elevatedLight: '#EEF2EC',
             }
           },
           fontFamily: {
             sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
-          },
-          keyframes: {
-            marquee: {
-              '0%': { transform: 'translateX(0%)' },
-              '100%': { transform: 'translateX(-50%)' },
-            },
-            pulseGlow: {
-              '0%, 100%': { opacity: '0.6', transform: 'scale(1)' },
-              '50%': { opacity: '1', transform: 'scale(1.05)' },
-            },
-            floatSlow: {
-              '0%, 100%': { transform: 'translateY(0px)' },
-              '50%': { transform: 'translateY(-8px)' },
-            }
-          },
-          animation: {
-            'marquee': 'marquee 30s linear infinite',
-            'pulse-glow': 'pulseGlow 3s ease-in-out infinite',
-            'float-slow': 'floatSlow 5s ease-in-out infinite',
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
           }
         }
       }
     }
   </script>
 
-  <!-- React 18, ReactDOM, Babel, Three.js, Chart.js -->
+  <!-- React 18, ReactDOM, Babel -->
   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
   <style>
-    /* Global Typography & Transitions */
-    html {
-      transition: background-color 0.25s ease, color 0.25s ease;
-    }
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
       margin: 0;
@@ -111,104 +75,49 @@
       overflow-x: hidden;
       line-height: 1.6;
     }
+    ::selection { background-color: #A3FF00; color: #0B0D0B; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    html.dark ::-webkit-scrollbar-track { background: #0B0D0B; }
+    html.light ::-webkit-scrollbar-track { background: #EEF2EC; }
+    ::-webkit-scrollbar-thumb { background: #3A423A; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #A3FF00; }
 
-    ::selection {
-      background-color: #A3FF00;
-      color: #000000;
-    }
-
-    /* Kinetic Scrollbar */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-    html.dark ::-webkit-scrollbar-track {
-      background: #080C07;
-    }
-    html.light ::-webkit-scrollbar-track {
-      background: #F1F5EB;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #A3FF00;
-      border-radius: 9999px;
-      border: 2px solid transparent;
-      background-clip: content-box;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #B5FF26;
-      background-clip: content-box;
-    }
-
-    /* Top Real-time Scroll Glow Indicator */
     #scroll-progress-line {
       position: fixed;
       top: 0;
       left: 0;
-      height: 3px;
+      height: 2px;
       background: #A3FF00;
       z-index: 100;
-      box-shadow: 0 0 10px #A3FF00, 0 0 20px rgba(163, 255, 0, 0.7);
       transition: width 0.08s ease-out;
     }
 
-    /* Graph Paper Background Patterns */
-    .zen-pattern-light {
-      background-color: #F8FAF5;
-      background-image: 
-        linear-gradient(to right, rgba(100, 160, 40, 0.09) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(100, 160, 40, 0.09) 1px, transparent 1px);
-      background-size: 32px 32px;
+    .tb-grid-dark {
+      background-color: #0B0D0B;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
     }
-
-    .zen-pattern-dark {
-      background-color: #080C07;
-      background-image: 
-        linear-gradient(to right, rgba(163, 255, 0, 0.04) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(163, 255, 0, 0.04) 1px, transparent 1px);
-      background-size: 32px 32px;
+    .tb-grid-light {
+      background-color: #F7F9F6;
+      background-image:
+        linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
     }
-
-    .lime-glow-radial {
-      background: radial-gradient(ellipse 65% 45% at 50% -5%, rgba(163, 255, 0, 0.22), transparent 70%);
-    }
-
-    /* Floating Waypoint Scroll Tracker */
-    .floating-scrollbar-track {
-      position: fixed;
-      right: 18px;
-      top: 50%;
-      transform: translateY(-50%);
-      z-index: 90;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 14px;
-    }
-
-    /* Card Shadow & Clean Elevated Borders */
-    .tb-card-shadow-dark {
-      box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.6);
-    }
-    .tb-card-shadow-light {
-      box-shadow: 0 4px 18px -2px rgba(100, 120, 90, 0.08);
-    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="antialiased bg-app-canvasDark text-app-textDark dark:bg-app-canvasDark dark:text-app-textDark light:bg-app-canvasLight light:text-app-textLight">
+<body class="antialiased">
 
-  <!-- Top Real-Time Scroll Progress Indicator -->
   <div id="scroll-progress-line" style="width: 0%;"></div>
-
-  <!-- React Application Container -->
   <div id="root"></div>
 
-  <!-- Application Logic -->
   <script type="text/babel">
-    const { useState, useEffect, useRef, useMemo } = React;
+    const { useState, useEffect, useMemo, useRef } = React;
 
-    // --------------------------------------------------------------------------
-    // Model Catalog Data
-    // --------------------------------------------------------------------------
     const VERIFIED_MODELS = [
       {
         id: "gemma4:e2b",
@@ -226,12 +135,12 @@
         downloadSize: "1.8 GB",
         minRamMb: 1800,
         recRamMb: 2500,
-        description: "Google DeepMind's ultra-compact multimodal edge model with native audio/vision understanding and extended context."
+        description: "Compact multimodal edge model with low-memory CPU inference and strong instruction compliance."
       },
       {
         id: "deepseek-r1:1.5b",
         name: "DeepSeek R1 Distill 1.5B",
-        badge: "Chain-of-Thought Reasoning",
+        badge: "Reasoning",
         developer: "DeepSeek AI",
         parameters: "1.5B Instruct",
         quantization: "4-bit (q4_K_M)",
@@ -244,12 +153,12 @@
         downloadSize: "1.1 GB",
         minRamMb: 2000,
         recRamMb: 3000,
-        description: "Distilled reasoning model trained with pure RL on DeepSeek-R1 trajectories. Excels at arithmetic and logic problems."
+        description: "Distilled reasoning model optimized for chain-of-thought arithmetic and structured logic."
       },
       {
         id: "HuggingFaceTB/SmolLM2-1.7B-Instruct",
         name: "SmolLM2 1.7B Instruct",
-        badge: "High Throughput CPU",
+        badge: "High Throughput",
         developer: "Hugging Face",
         parameters: "1.7B Effective",
         quantization: "FP16 / INT8",
@@ -262,7 +171,7 @@
         downloadSize: "3.4 GB",
         minRamMb: 2500,
         recRamMb: 4000,
-        description: "Enterprise edge instruction model trained on 11T tokens across synthetic reasoning, mathematics, and code datasets."
+        description: "Edge instruction model trained across reasoning, mathematics, and code evaluation tasks."
       },
       {
         id: "meta-llama/Llama-3.2-1B-Instruct",
@@ -280,12 +189,12 @@
         downloadSize: "2.5 GB",
         minRamMb: 2200,
         recRamMb: 3500,
-        description: "Meta's flagship edge architecture designed for on-device assistant capabilities, multi-turn dialogue, and summarization."
+        description: "Lightweight on-device architecture built for deterministic assistant and QA workloads."
       },
       {
         id: "mock",
         name: "TinyBench Mock Simulator",
-        badge: "Instant CI Sandbox",
+        badge: "CI Sandbox",
         developer: "TinyBench Core",
         parameters: "0M (Simulated)",
         quantization: "Deterministic",
@@ -298,11 +207,10 @@
         downloadSize: "0 MB",
         minRamMb: 50,
         recRamMb: 100,
-        description: "Instantaneous zero-GPU mock evaluation backend for unit testing, continuous integration, and rapid UI benchmarking."
+        description: "Zero-download deterministic simulator for CI pipelines, unit tests, and instant UI verification."
       }
     ];
 
-    // Seed runs data for immediate structural display
     const SEED_RUNS = [
       {
         run_id: "run_20261026_002013_6f139a",
@@ -317,11 +225,11 @@
         peak_memory_mb: 1980.5,
         is_demo: false,
         task_results: [
-          { task_id: "mcq_01", category: "multiple_choice", is_correct: true, latency_seconds: 0.21, prompt: "What is the speed of light in a vacuum? A) 300,000 km/s B) 150,000 km/s", expected_answer: "A", generated_text: "A", thinking_text: "The speed of light c in vacuum is exactly 299,792,458 m/s, approximately 300,000 km/s. Choice A." },
-          { task_id: "arith_02", category: "arithmetic_reasoning", is_correct: true, latency_seconds: 0.28, prompt: "If a machine produces 45 items in 15 minutes, how many in 2 hours?", expected_answer: "360", generated_text: "360", thinking_text: "Rate: 45 / 15 = 3 items/min. 2 hours = 120 minutes. Total = 3 * 120 = 360." },
-          { task_id: "fact_03", category: "factual_qa", is_correct: true, latency_seconds: 0.19, prompt: "Which element has atomic number 79?", expected_answer: "Gold", generated_text: "Gold (Au)", thinking_text: "Element 79 is Gold (Aurum)." },
-          { task_id: "instruct_04", category: "instruction_following", is_correct: true, latency_seconds: 0.26, prompt: "Output ONLY the JSON: {\"status\": \"ok\"}", expected_answer: "{\"status\": \"ok\"}", generated_text: "{\"status\": \"ok\"}", thinking_text: "Strict instruction: Output only JSON format." },
-          { task_id: "struct_05", category: "structured_output", is_correct: false, latency_seconds: 0.24, prompt: "Extract currency and amount: 'Invoice for 4800 USD'", expected_answer: "{\"amount\": 4800, \"currency\": \"USD\"}", generated_text: "USD 4800", thinking_text: "Missed JSON wrapper formatting constraint." }
+          { task_id: "mcq_01", category: "multiple_choice", is_correct: true, latency_seconds: 0.21, prompt: "What is the speed of light in a vacuum? A) 300,000 km/s B) 150,000 km/s", expected_answer: "A", generated_text: "A", thinking_text: "c ≈ 300,000 km/s. Choice A." },
+          { task_id: "arith_02", category: "arithmetic_reasoning", is_correct: true, latency_seconds: 0.28, prompt: "If a machine produces 45 items in 15 minutes, how many in 2 hours?", expected_answer: "360", generated_text: "360", thinking_text: "45/15 = 3 items/min * 120 min = 360." },
+          { task_id: "fact_03", category: "factual_qa", is_correct: true, latency_seconds: 0.19, prompt: "Which element has atomic number 79?", expected_answer: "Gold", generated_text: "Gold (Au)", thinking_text: "Element 79 is Gold." },
+          { task_id: "instruct_04", category: "instruction_following", is_correct: true, latency_seconds: 0.26, prompt: "Output ONLY the JSON: {\"status\": \"ok\"}", expected_answer: "{\"status\": \"ok\"}", generated_text: "{\"status\": \"ok\"}", thinking_text: "Strict JSON output." },
+          { task_id: "struct_05", category: "structured_output", is_correct: false, latency_seconds: 0.24, prompt: "Extract currency and amount: 'Invoice for 4800 USD'", expected_answer: "{\"amount\": 4800, \"currency\": \"USD\"}", generated_text: "USD 4800", thinking_text: "Missed JSON wrapper." }
         ]
       },
       {
@@ -345,7 +253,6 @@
       }
     ];
 
-    // Sample dataset items
     const DATASET_ITEMS = [
       { task_id: "mcq_01", category: "multiple_choice", prompt: "What is the speed of light in a vacuum?\nA) 300,000 km/s\nB) 150,000 km/s\nC) 1,000,000 km/s\nD) 30,000 km/s\nAnswer with the option letter.", expected_answer: "A", scoring_method: "multiple_choice" },
       { task_id: "arith_02", category: "arithmetic_reasoning", prompt: "If a machine produces 45 items in 15 minutes, how many items does it produce in 2 hours at the same rate?", expected_answer: "360", scoring_method: "numeric" },
@@ -355,41 +262,44 @@
       { task_id: "mcq_06", category: "multiple_choice", prompt: "Which planet has the highest surface temperature?\nA) Mercury\nB) Venus\nC) Mars\nD) Jupiter", expected_answer: "B", scoring_method: "multiple_choice" }
     ];
 
-    // --------------------------------------------------------------------------
-    // MAIN APP COMPONENT
-    // --------------------------------------------------------------------------
     function App() {
-      // Theme State with localStorage persistence
       const [isDark, setIsDark] = useState(() => {
         const saved = localStorage.getItem("tinybench_web_theme");
         return saved !== null ? saved === "dark" : true;
       });
-
-      // Navigation View State (Preserving complete functional architecture)
-      const [navView, setNavView] = useState("landing"); // 'landing', 'run_benchmark', 'run_details', 'leaderboard', 'model_hub', 'dataset_explorer'
+      const [navView, setNavView] = useState("landing");
       const [runs, setRuns] = useState(SEED_RUNS);
       const [activeRunId, setActiveRunId] = useState(SEED_RUNS[0].run_id);
       const [selectedModel, setSelectedModel] = useState(VERIFIED_MODELS[0]);
-      
-      // Live Benchmark Execution State
+
       const [isBenchmarking, setIsBenchmarking] = useState(false);
       const [execProgress, setExecProgress] = useState(0);
       const [execLogs, setExecLogs] = useState([]);
 
-      // Ollama Connection State
       const [ollamaUrl, setOllamaUrl] = useState("http://localhost:11434");
-      const [ollamaStatus, setOllamaStatus] = useState("idle"); // 'idle', 'checking', 'connected', 'offline'
+      const [ollamaStatus, setOllamaStatus] = useState("idle");
 
-      // Execution Configuration State
-      const [benchmarkScope, setBenchmarkScope] = useState(5); // 5, 15, 35
+      const [benchmarkScope, setBenchmarkScope] = useState(5);
       const [benchmarkTemp, setBenchmarkTemp] = useState(0.0);
       const [benchmarkMaxTokens, setBenchmarkMaxTokens] = useState(384);
       const [liveHardwareTelemetry, setLiveHardwareTelemetry] = useState(null);
 
-      // Unified Models List: Merges verified presets with laptop backend status
+      const [backendUrl, setBackendUrl] = useState(() => {
+        return localStorage.getItem("tinybench_backend_url") || "http://127.0.0.1:8000";
+      });
+      const [backendStatus, setBackendStatus] = useState("disconnected");
+      const [backendInfo, setBackendInfo] = useState(null);
+      const [showBackendModal, setShowBackendModal] = useState(false);
+      const [remoteModels, setRemoteModels] = useState([]);
+      const [copiedCmd, setCopiedCmd] = useState(false);
+
+      const [contactForm, setContactForm] = useState({ name: '', email: '', message: '' });
+      const [formSent, setFormSent] = useState(false);
+
+      const canvasRef = useRef(null);
+
       const availableModelsList = useMemo(() => {
         if (!remoteModels || remoteModels.length === 0) return VERIFIED_MODELS;
-        
         return VERIFIED_MODELS.map(localM => {
           const match = remoteModels.find(rm => rm.id === localM.id || rm.name === localM.name);
           if (match) {
@@ -403,21 +313,11 @@
           return localM;
         });
       }, [remoteModels]);
-      const [searchQuery, setSearchQuery] = useState("");
-      const [scrollProgress, setScrollProgress] = useState(0);
 
-      // Contact Form State
-      const [contactForm, setContactForm] = useState({ name: '', email: '', message: '' });
-      const [formSent, setFormSent] = useState(false);
-
-      const canvasRef = useRef(null);
-
-      // Active selected run
       const activeRun = useMemo(() => {
         return runs.find(r => r.run_id === activeRunId) || runs[0];
       }, [runs, activeRunId]);
 
-      // Synchronize <html> theme class
       useEffect(() => {
         const root = document.documentElement;
         if (isDark) {
@@ -431,14 +331,10 @@
         }
       }, [isDark]);
 
-      // Scroll Progress Indicator
       useEffect(() => {
         const handleScroll = () => {
           const total = document.documentElement.scrollHeight - window.innerHeight;
-          const current = window.scrollY;
-          const pct = total > 0 ? (current / total) * 100 : 0;
-          setScrollProgress(pct);
-
+          const pct = total > 0 ? (window.scrollY / total) * 100 : 0;
           const el = document.getElementById("scroll-progress-line");
           if (el) el.style.width = `${pct}%`;
         };
@@ -446,16 +342,83 @@
         return () => window.removeEventListener("scroll", handleScroll);
       }, []);
 
-      // Backend & Cloudflare Tunnel Connection State
-      const [backendUrl, setBackendUrl] = useState(() => {
-        return localStorage.getItem("tinybench_backend_url") || "http://127.0.0.1:8000";
-      });
-      const [backendStatus, setBackendStatus] = useState("disconnected"); // 'disconnected', 'connecting', 'connected', 'error'
-      const [backendInfo, setBackendInfo] = useState(null);
-      const [showBackendModal, setShowBackendModal] = useState(false);
-      const [remoteModels, setRemoteModels] = useState([]);
+      // Subtle Pelagic-inspired ambient particles + cursor spotlight on Hero canvas
+      useEffect(() => {
+        if (navView !== "landing") return;
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
 
-      // Check / Connect to Local Laptop Backend via Tunnel or Direct URL
+        const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        let width = canvas.width = canvas.offsetWidth;
+        let height = canvas.height = canvas.offsetHeight;
+        let mouse = { x: width * 0.72, y: height * 0.45, active: false };
+        let rafId = null;
+
+        const particles = Array.from({ length: 34 }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 1.6 + 0.5,
+          vx: (Math.random() - 0.5) * 0.18,
+          vy: -Math.random() * 0.22 - 0.05,
+          alpha: Math.random() * 0.45 + 0.15
+        }));
+
+        const onResize = () => {
+          if (!canvas) return;
+          width = canvas.width = canvas.offsetWidth;
+          height = canvas.height = canvas.offsetHeight;
+        };
+        const onMove = (e) => {
+          const rect = canvas.getBoundingClientRect();
+          mouse.x = e.clientX - rect.left;
+          mouse.y = e.clientY - rect.top;
+          mouse.active = true;
+        };
+
+        window.addEventListener("resize", onResize);
+        window.addEventListener("mousemove", onMove, { passive: true });
+
+        const draw = () => {
+          ctx.clearRect(0, 0, width, height);
+
+          // Cursor-tracking lime spotlight
+          if (mouse.active || !reducedMotion) {
+            const grad = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 260);
+            grad.addColorStop(0, "rgba(163, 255, 0, 0.10)");
+            grad.addColorStop(0.5, "rgba(163, 255, 0, 0.03)");
+            grad.addColorStop(1, "rgba(163, 255, 0, 0)");
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, width, height);
+          }
+
+          // Floating telemetry dust particles
+          for (const p of particles) {
+            if (!reducedMotion) {
+              p.x += p.vx;
+              p.y += p.vy;
+              if (p.y < -10) { p.y = height + 10; p.x = Math.random() * width; }
+              if (p.x < -10) p.x = width + 10;
+              if (p.x > width + 10) p.x = -10;
+            }
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(163, 255, 0, ${p.alpha})`;
+            ctx.fill();
+          }
+
+          if (!reducedMotion) rafId = requestAnimationFrame(draw);
+        };
+
+        draw();
+        return () => {
+          if (rafId) cancelAnimationFrame(rafId);
+          window.removeEventListener("resize", onResize);
+          window.removeEventListener("mousemove", onMove);
+        };
+      }, [navView]);
+
       const connectBackend = async (targetUrl = backendUrl) => {
         const cleanUrl = targetUrl.trim().replace(/\/+$/, "");
         setBackendStatus("connecting");
@@ -470,14 +433,11 @@
           setBackendStatus("connected");
           localStorage.setItem("tinybench_backend_url", cleanUrl);
 
-          // Fetch real models and runs from laptop backend
           try {
             const mRes = await fetch(`${cleanUrl}/api/models`);
             if (mRes.ok) {
               const mData = await mRes.json();
-              if (mData.models && mData.models.length > 0) {
-                setRemoteModels(mData.models);
-              }
+              if (mData.models && mData.models.length > 0) setRemoteModels(mData.models);
             }
           } catch (_) {}
 
@@ -486,12 +446,11 @@
             if (rRes.ok) {
               const rData = await rRes.json();
               if (rData.runs && rData.runs.length > 0) {
-                // Adapt runs from database into frontend format
                 const formattedRuns = rData.runs.map(r => ({
                   run_id: r.run_id,
                   timestamp: r.timestamp ? (r.timestamp.replace('T', ' ').substring(0, 19) + ' UTC') : new Date().toISOString(),
                   model_name: r.model_name || r.model_metadata?.model_name || r.model_metadata?.name || r.model_id || "CPU Model",
-                  dataset_name: r.dataset_name || "golden_benchmark.jsonl",
+                  dataset_name: r.dataset_name || "basic_v1.jsonl",
                   total_examples: r.total_examples || 0,
                   accuracy: r.accuracy || 0,
                   exact_match_rate: r.exact_match_rate || 0,
@@ -506,7 +465,6 @@
               }
             }
           } catch (_) {}
-
         } catch (err) {
           console.error("Backend connection error:", err);
           setBackendStatus("error");
@@ -514,36 +472,29 @@
         }
       };
 
-      // Auto-connect on startup
       useEffect(() => {
-        if (backendUrl) {
-          connectBackend(backendUrl);
-        }
+        if (backendUrl) connectBackend(backendUrl);
       }, []);
 
-      // Check Ollama daemon connection
       const testOllama = async () => {
         setOllamaStatus("checking");
         try {
           const res = await fetch(`${ollamaUrl}/api/version`, { method: "GET", signal: AbortSignal.timeout(3000) });
-          if (res.ok) {
-            setOllamaStatus("connected");
-          } else {
-            setOllamaStatus("offline");
-          }
-        } catch (e) {
+          setOllamaStatus(res.ok ? "connected" : "offline");
+        } catch (_) {
           setOllamaStatus("offline");
         }
       };
 
-      // Execution Runner: Dispatches to Local Laptop Backend when connected, or falls back to in-browser engine
-      const executeBenchmark = async () => {
+      const executeBenchmark = async (overrideModel = null, overrideLimit = null) => {
         if (isBenchmarking) return;
+        const targetModel = overrideModel || selectedModel;
+        const targetLimit = overrideLimit || benchmarkScope;
+
         setIsBenchmarking(true);
         setExecProgress(0);
         setExecLogs([]);
 
-        // If connected to local laptop backend, trigger real CPU inference!
         if (backendStatus === "connected") {
           try {
             const cleanUrl = backendUrl.trim().replace(/\/+$/, "");
@@ -551,8 +502,8 @@
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
-                model_id: selectedModel.id,
-                limit: benchmarkScope,
+                model_id: targetModel.id,
+                limit: targetLimit,
                 temperature: benchmarkTemp,
                 max_tokens: benchmarkMaxTokens,
                 seed: 42
@@ -564,12 +515,7 @@
               throw new Error(errJson.error || `HTTP ${startRes.status}`);
             }
 
-            const startData = await startRes.json();
-            const activeRunIdentifier = startData.run_id;
-
-            // Open Server-Sent Events stream for real-time progress
             const eventSource = new EventSource(`${cleanUrl}/api/benchmark/stream`);
-            
             eventSource.onmessage = (event) => {
               try {
                 const parsed = JSON.parse(event.data);
@@ -584,8 +530,6 @@
                   eventSource.close();
                   setIsBenchmarking(false);
                   setExecProgress(100);
-                  
-                  // Reload runs from laptop backend
                   connectBackend(cleanUrl);
                   setActiveRunId(parsed.data.run_id);
                 } else if (parsed.event === "error" || parsed.event === "cancelled") {
@@ -598,10 +542,8 @@
               }
             };
 
-            eventSource.onerror = (err) => {
-              console.warn("SSE stream closed or error", err);
+            eventSource.onerror = () => {
               eventSource.close();
-              // Poll fallback
               const pollInterval = setInterval(async () => {
                 try {
                   const statusRes = await fetch(`${cleanUrl}/api/benchmark/status`);
@@ -612,6 +554,7 @@
                       setIsBenchmarking(false);
                       setExecProgress(100);
                       connectBackend(cleanUrl);
+                      if (st.run_id) setActiveRunId(st.run_id);
                     } else if (st.status === "running") {
                       setExecProgress(Math.round(((st.progress || 0) / (st.total || 1)) * 100));
                       if (st.recent_results) setExecLogs(st.recent_results);
@@ -623,51 +566,45 @@
                 }
               }, 1000);
             };
-
             return;
           } catch (backendErr) {
-            console.error("Laptop backend dispatch failed, falling back to in-browser execution", backendErr);
+            console.error("Laptop backend dispatch failed:", backendErr);
             alert(`Could not start on laptop backend: ${backendErr.message}. Running in-browser test instead.`);
           }
         }
 
-        // Fallback: In-browser simulated benchmark runner
+        // In-browser simulated fallback
         let idx = 0;
         const total = DATASET_ITEMS.length;
         const generatedResults = [];
-
         const interval = setInterval(() => {
           if (idx >= total) {
             clearInterval(interval);
             setIsBenchmarking(false);
             setExecProgress(100);
-
-            // Record into runs list
             const correctCount = generatedResults.filter(t => t.is_correct).length;
             const finalAcc = Number(((correctCount / total) * 100).toFixed(1));
             const newRun = {
               run_id: `run_${Date.now().toString(36)}`,
               timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19) + ' UTC',
-              model_name: selectedModel.name,
+              model_name: targetModel.name,
               dataset_name: "basic_v1.jsonl",
               total_examples: total,
               accuracy: finalAcc,
               exact_match_rate: Number((finalAcc * 0.95).toFixed(1)),
               median_latency: 0.165,
               mean_latency: 0.174,
-              peak_memory_mb: selectedModel.memoryMb || 420,
-              is_demo: selectedModel.id === "mock",
+              peak_memory_mb: targetModel.memoryMb || 420,
+              is_demo: targetModel.id === "mock",
               task_results: generatedResults
             };
             setRuns(prev => [newRun, ...prev]);
             setActiveRunId(newRun.run_id);
             return;
           }
-
           const item = DATASET_ITEMS[idx];
           const isCorrect = Math.random() > 0.10;
           const lat = Number((Math.random() * 0.08 + 0.12).toFixed(3));
-          
           const resultObj = {
             task_id: item.task_id,
             category: item.category,
@@ -676,70 +613,66 @@
             prompt: item.prompt,
             expected_answer: item.expected_answer,
             generated_text: isCorrect ? item.expected_answer : "Output variance",
-            thinking_text: `Deterministic evaluation step for ${item.task_id}. Match verified against reference answer.`
+            thinking_text: `Deterministic step for ${item.task_id}.`
           };
-
           generatedResults.push(resultObj);
           setExecLogs(prev => [...prev, resultObj]);
           idx++;
           setExecProgress(Math.round((idx / total) * 100));
-        }, 450);
+        }, 420);
       };
+
+      const surfaceCls = isDark
+        ? 'bg-app-surfaceDark border-white/10 text-white'
+        : 'bg-app-surfaceLight border-[#D4DEC8] text-slate-900';
+
+      const subSurfaceCls = isDark
+        ? 'bg-[#0E110E] border-white/10 text-neutral-200'
+        : 'bg-[#F1F5EE] border-[#D4DEC8] text-slate-800';
+
+      const mutedText = isDark ? 'text-neutral-400' : 'text-neutral-600';
+
+      const navItems = [
+        { id: "landing", label: "Overview" },
+        { id: "run_benchmark", label: "Run Benchmark" },
+        { id: "run_details", label: "Run Details" },
+        { id: "leaderboard", label: "Leaderboard" },
+        { id: "model_hub", label: "Models" },
+        { id: "dataset_explorer", label: "Dataset" }
+      ];
 
       return (
         <div className={`min-h-screen flex flex-col transition-colors duration-200 ${
-          isDark 
-            ? 'bg-app-canvasDark text-app-textDark zen-pattern-dark' 
-            : 'bg-app-canvasLight text-app-textLight zen-pattern-light'
+          isDark ? 'tb-grid-dark text-neutral-100' : 'tb-grid-light text-slate-900'
         }`}>
 
-          {/* ==================================================================
-              TOP FIXED HEADER & NAVIGATION BAR
-              ================================================================== */}
-          <header className={`sticky top-0 z-50 backdrop-blur-md border-b transition-colors ${
-            isDark 
-              ? 'bg-black/75 border-white/10 text-white' 
-              : 'bg-white/80 border-[#E2E8DA] text-[#0F172A]'
+          {/* TOP NAVIGATION BAR */}
+          <header className={`sticky top-0 z-50 backdrop-blur-md border-b ${
+            isDark ? 'bg-[#0B0D0B]/90 border-white/10' : 'bg-white/90 border-[#D4DEC8]'
           }`}>
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 h-18 py-3.5 flex items-center justify-between gap-4">
-              
-              {/* Brand Logo: TinyBench High-Impact Mark */}
-              <div 
-                onClick={() => setNavView("landing")} 
-                className="flex items-center gap-3 cursor-pointer group"
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
+              <button
+                onClick={() => { setNavView("landing"); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                className="flex items-center gap-2.5 sm:gap-3 text-left group min-h-[44px] min-w-0"
               >
-                <div className="w-10 h-10 rounded-xl bg-[#A3FF00] flex items-center justify-center text-black font-black text-xl shadow-[0_0_15px_rgba(163,255,0,0.5)] group-hover:scale-105 transition-transform">
+                <div className="w-8 h-8 rounded-md bg-[#A3FF00] flex items-center justify-center text-black font-black text-base flex-shrink-0">
                   ⚡
                 </div>
-                <div className="flex flex-col">
-                  <span className="font-black text-2xl sm:text-3xl tracking-tight leading-none text-[#A3FF00]">
-                    TINYBENCH
-                  </span>
-                  <span className={`text-[11px] font-mono font-semibold tracking-wider ${isDark ? 'text-neutral-400' : 'text-neutral-600'}`}>
-                    AI BENCHMARK STUDIO
-                  </span>
+                <div className="leading-none truncate">
+                  <span className="font-extrabold text-base sm:text-lg tracking-tight block">TINYBENCH</span>
+                  <span className={`text-[10px] font-mono tracking-widest uppercase ${mutedText}`}>CPU Eval Studio</span>
                 </div>
-              </div>
+              </button>
 
-              {/* Functional View Navigation Tabs */}
-              <nav className={`hidden lg:flex items-center gap-1.5 p-1 rounded-xl border text-xs font-semibold ${
-                isDark ? 'bg-neutral-900/80 border-white/10 text-neutral-300' : 'bg-white border-[#D4DEC8] text-neutral-700'
-              }`}>
-                {[
-                  { id: "landing", label: "Overview" },
-                  { id: "run_benchmark", label: "Run Benchmark" },
-                  { id: "run_details", label: "Run Details" },
-                  { id: "leaderboard", label: "Leaderboard" },
-                  { id: "model_hub", label: "Models Hub" },
-                  { id: "dataset_explorer", label: "Dataset Explorer" }
-                ].map(tab => (
+              <nav aria-label="Primary" className="hidden lg:flex items-center gap-1">
+                {navItems.map(tab => (
                   <button
                     key={tab.id}
                     onClick={() => { setNavView(tab.id); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                    className={`px-3 py-1.5 rounded-lg transition-all ${
-                      navView === tab.id 
-                        ? 'bg-[#A3FF00] text-black font-extrabold shadow-sm' 
-                        : 'hover:text-black hover:bg-neutral-200 dark:hover:text-white dark:hover:bg-neutral-800'
+                    className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors min-h-[36px] ${
+                      navView === tab.id
+                        ? 'bg-[#A3FF00] text-black font-bold'
+                        : (isDark ? 'text-neutral-300 hover:text-white hover:bg-white/5' : 'text-neutral-700 hover:text-black hover:bg-black/5')
                     }`}
                   >
                     {tab.label}
@@ -747,87 +680,58 @@
                 ))}
               </nav>
 
-              {/* Right Action Cluster: Theme Toggle + Backend Hub Button */}
-              <div className="flex items-center gap-3">
-                
-                {/* Dark / Light Mode Toggle Button */}
+              <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
                 <button
                   onClick={() => setIsDark(!isDark)}
-                  title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-                  className={`p-2 rounded-xl border transition-all flex items-center gap-1.5 text-xs font-mono ${
-                    isDark 
-                      ? 'bg-neutral-900 border-white/15 text-neutral-300 hover:border-[#A3FF00] hover:text-[#A3FF00]' 
-                      : 'bg-white border-neutral-300 text-neutral-700 hover:border-black hover:text-black'
+                  aria-label="Toggle theme"
+                  className={`px-2.5 sm:px-3 py-1.5 rounded-md border text-xs font-mono min-h-[38px] transition-colors ${
+                    isDark ? 'border-white/15 text-neutral-300 hover:border-[#A3FF00]' : 'border-[#D4DEC8] text-neutral-700 hover:border-black'
                   }`}
                 >
-                  {isDark ? (
-                    <>
-                      <span className="text-sm">☀️</span>
-                      <span className="hidden sm:inline">Light</span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="text-sm">🌙</span>
-                      <span className="hidden sm:inline">Dark</span>
-                    </>
-                  )}
+                  <span>{isDark ? "☀" : "☾"}</span>
+                  <span className="hidden sm:inline ml-1">{isDark ? "Light" : "Dark"}</span>
                 </button>
 
-                {/* LAPTOP BACKEND / CLOUDFLARE TUNNEL CONNECTION BUTTON */}
                 <button
                   onClick={() => setShowBackendModal(true)}
-                  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border font-mono text-xs tracking-tight transition-all ${
+                  className={`inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-md border font-mono text-xs min-h-[38px] transition-colors ${
                     backendStatus === "connected"
                       ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/20"
                       : backendStatus === "connecting"
                       ? "bg-amber-500/10 border-amber-500/40 text-amber-400"
-                      : "bg-[#A3FF00] text-black font-extrabold hover:bg-[#B5FF26] shadow-md"
+                      : "bg-[#A3FF00] border-[#A3FF00] text-black font-bold hover:bg-[#B5FF26]"
                   }`}
-                  title="Configure Cloudflare Tunnel & Laptop Backend Connection"
                 >
-                  <span className={`w-2 h-2 rounded-full ${
+                  <span className={`w-2 h-2 rounded-full flex-shrink-0 ${
                     backendStatus === "connected" ? "bg-emerald-400 animate-pulse" : (backendStatus === "connecting" ? "bg-amber-400 animate-ping" : "bg-black")
                   }`} />
-                  <span className="font-bold">
-                    {backendStatus === "connected" ? "Laptop Connected" : "Connect Laptop"}
-                  </span>
-                  {backendInfo?.system && (
-                    <span className="hidden md:inline text-[10px] opacity-75">
-                      ({backendInfo.system.cpu_count_logical} Cores, {backendInfo.system.total_ram_gb}GB)
-                    </span>
-                  )}
+                  <span>{backendStatus === "connected" ? "Online" : "Connect"}<span className="hidden sm:inline">{backendStatus === "connected" ? "" : " Laptop"}</span></span>
                 </button>
 
-                {/* GitHub Link */}
                 <a
                   href="https://github.com/shettyadithyar76-prog/tinybench"
                   target="_blank"
                   rel="noreferrer"
-                  className={`p-2 rounded-xl border transition-colors ${
-                    isDark ? 'border-white/15 text-neutral-400 hover:text-white' : 'border-neutral-300 text-neutral-600 hover:text-black'
+                  aria-label="TinyBench on GitHub"
+                  className={`p-2 rounded-md border min-h-[38px] min-w-[38px] hidden sm:flex items-center justify-center transition-colors ${
+                    isDark ? 'border-white/15 text-neutral-400 hover:text-white' : 'border-[#D4DEC8] text-neutral-600 hover:text-black'
                   }`}
-                  title="View on GitHub"
                 >
                   <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
                 </a>
               </div>
             </div>
 
-            {/* Mobile View Switcher */}
-            <div className="lg:hidden flex items-center overflow-x-auto gap-2 px-4 py-2 border-t border-white/10 no-scrollbar">
-              {[
-                { id: "landing", label: "Overview" },
-                { id: "run_benchmark", label: "Run" },
-                { id: "run_details", label: "Details" },
-                { id: "leaderboard", label: "Leaderboard" },
-                { id: "model_hub", label: "Models" },
-                { id: "dataset_explorer", label: "Dataset" }
-              ].map(tab => (
+            {/* Mobile Nav Strip */}
+            <div className={`lg:hidden flex items-center overflow-x-auto gap-1.5 px-4 py-2 border-t no-scrollbar ${
+              isDark ? 'border-white/10' : 'border-[#D4DEC8]'
+            }`}>
+              {navItems.map(tab => (
                 <button
                   key={tab.id}
                   onClick={() => setNavView(tab.id)}
-                  className={`px-3 py-1 rounded-md text-xs font-semibold whitespace-nowrap ${
-                    navView === tab.id ? 'bg-[#A3FF00] text-black font-bold' : 'text-neutral-400'
+                  className={`px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap min-h-[36px] ${
+                    navView === tab.id ? 'bg-[#A3FF00] text-black font-bold' : mutedText
                   }`}
                 >
                   {tab.label}
@@ -836,408 +740,74 @@
             </div>
           </header>
 
-          {/* ==================================================================
-              MAIN APPLICATION CONTENT BASED ON navView
-              ================================================================== */}
           <main className="flex-1 w-full">
 
-            {/* VIEW 1: LANDING & OVERVIEW */}
+            {/* VIEW 1: LANDING */}
             {navView === "landing" && (
               <div>
-                
-                {/* Hero / About Section */}
-                <section className="relative pt-24 pb-16 overflow-hidden border-b border-white/5">
-                  {/* Orangish Background with Shadow Silhouette */}
-                  <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden select-none">
-                    <img 
-                      src="hero-bg.png" 
-                      alt="Hero Background" 
+                {/* HERO SECTION: CPU Hardware Visual + Live Ambient Particle Canvas */}
+                <section className="relative min-h-[82vh] flex items-center overflow-hidden border-b border-dashed border-white/15 bg-[#0B0D0B] text-white">
+                  <div className="absolute inset-0 z-0 pointer-events-none select-none">
+                    <img
+                      src="hero-bg.png"
+                      alt="CPU processor die with lime circuit glow"
                       className="w-full h-full object-cover object-right opacity-90"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-r from-black via-black/40 to-transparent w-full h-full" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-[#0B0D0B] via-[#0B0D0B]/80 to-transparent" />
+                    <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
                   </div>
 
-                  <div className="max-w-7xl mx-auto px-6 relative z-10">
-                    <div className="max-w-4xl">
-                      <div className="flex flex-wrap items-center gap-2 mb-6">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-blue-500/40 bg-blue-500/10 text-blue-400 font-mono text-xs font-semibold">
-                          <span className="w-2 h-2 rounded-full bg-blue-400" />
-                          <span>Open-Weight CPU Suite</span>
-                        </span>
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#A3FF00]/40 bg-[#A3FF00]/10 text-[#A3FF00] font-mono text-xs font-semibold">
-                          <span className="w-2 h-2 rounded-full bg-[#A3FF00] animate-pulse" />
-                          <span>Deterministic Grading</span>
-                        </span>
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-violet-500/40 bg-violet-500/10 text-violet-400 font-mono text-xs font-semibold">
-                          <span className="w-2 h-2 rounded-full bg-violet-400" />
-                          <span>Chain-of-Thought Ready</span>
-                        </span>
+                  <div className="max-w-7xl mx-auto px-6 py-20 w-full relative z-10">
+                    <div className="max-w-2xl space-y-6">
+                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#A3FF00]/35 bg-[#A3FF00]/10 text-[#A3FF00] font-mono text-xs">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#A3FF00] animate-pulse" />
+                        <span>35 deterministic tasks • 0.0 greedy decoding • CPU-only</span>
                       </div>
 
-                      <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight mb-6">
-                        Transparent LLM Evaluation for Ordinary Hardware
+                      <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.08] text-white">
+                        Deterministic LLM benchmarks for ordinary CPUs.
                       </h1>
-                      
-                      <p className={`text-xl sm:text-2xl font-medium leading-relaxed max-w-3xl mb-8 ${
-                        isDark ? 'text-slate-300' : 'text-slate-700'
-                      }`}>
-                        <strong className={isDark ? 'text-white' : 'text-black'}>TinyBench</strong> measures objective task accuracy, exact string matching, instruction compliance, latency, and memory footprints for real open-weight language models on consumer CPU hardware.
+
+                      <p className="text-base sm:text-lg text-neutral-300 leading-relaxed max-w-xl">
+                        Evaluate open-weight models locally without GPUs or paid APIs. Measure exact-match accuracy, instruction compliance, cold-start latency, and peak RAM directly from your laptop.
                       </p>
 
-                      <div className="flex flex-wrap items-center gap-4 mb-10">
+                      {/* Primary Hero Actions (max 2) */}
+                      <div className="flex flex-wrap items-center gap-3 pt-2">
                         <button
                           onClick={() => {
-                            setSelectedModelId("gemma4:e2b");
-                            setScopePreset("Quick Test (5 tasks)");
+                            const gemma = availableModelsList[0];
+                            setSelectedModel(gemma);
+                            setBenchmarkScope(5);
                             setNavView("run_benchmark");
-                            launchBenchmark();
+                            executeBenchmark(gemma, 5);
                           }}
-                          className="px-6 py-3.5 text-sm font-extrabold rounded-2xl bg-[#A3FF00] hover:bg-[#B5FF26] text-black transition-all flex items-center gap-2 shadow-lg shadow-[#A3FF00]/20 hover:scale-[1.02] active:scale-[0.98]"
+                          className="px-5 py-3 rounded-md bg-[#A3FF00] hover:bg-[#B5FF26] text-black font-bold text-sm transition-transform hover:-translate-y-0.5 active:translate-y-0 min-h-[44px]"
                         >
-                          <span>⚡ One-Click Quick Run (Gemma 4)</span>
-                          <span>→</span>
-                        </button>
-                        <button
-                          onClick={() => setNavView("run_benchmark")}
-                          className={`px-6 py-3.5 text-sm font-bold rounded-2xl border transition-all ${
-                            isDark 
-                              ? 'bg-white/5 border-white/10 hover:bg-white/10 text-white' 
-                              : 'bg-white border-[#D4DEC8] hover:bg-slate-50 text-black'
-                          }`}
-                        >
-                          ⚙️ Configure Benchmark Studio
+                          Run CPU Benchmark →
                         </button>
                         <button
                           onClick={() => setShowBackendModal(true)}
-                          className={`px-4 py-3.5 text-xs font-mono font-medium rounded-2xl border transition-all flex items-center gap-2 ${
-                            isDark 
-                              ? 'bg-black/40 border-white/10 hover:border-white/20 text-slate-300' 
-                              : 'bg-[#F2F7EE] border-[#D4DEC8] hover:border-slate-400 text-slate-700'
-                          }`}
+                          className="px-5 py-3 rounded-md border border-white/20 hover:border-[#A3FF00] text-white font-semibold text-sm transition-colors min-h-[44px]"
                         >
-                          <span className={`w-2 h-2 rounded-full ${backendStatus === "connected" ? "bg-[#A3FF00]" : "bg-neutral-500"}`} />
-                          <span>🔌 Connect Laptop (Cloudflare Tunnel)</span>
+                          {backendStatus === "connected" ? "Inspect Laptop Node" : "Connect Laptop Tunnel"}
                         </button>
                       </div>
 
-                      {/* Architecture Banner: High-Power Laptop Execution */}
-                      <div className={`mt-10 p-6 rounded-2xl border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${
-                        isDark 
-                          ? 'bg-app-surfaceDark border-white/10 tb-card-shadow-dark' 
-                          : 'bg-white border-[#D4DEC8] tb-card-shadow-light'
-                      }`}>
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full bg-[#A3FF00]" />
-                            <h4 className="font-extrabold text-sm uppercase font-mono tracking-wider text-[#A3FF00]">
-                              {backendStatus === "connected" ? "Laptop Backend Active" : "Local Inference Engine"}
-                            </h4>
-                          </div>
-                          <p className={`text-sm ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                            {backendStatus === "connected"
-                              ? `Connected to ${backendInfo?.system?.cpu_name || 'Laptop CPU'} with ${backendInfo?.system?.cpu_count_logical} cores and ${backendInfo?.system?.total_ram_gb} GB RAM.`
-                              : "Connect your laptop directly via Cloudflare Tunnel to unlock high-power CPU evaluation without cloud memory limits."}
-                          </p>
-                        </div>
-                        <button 
-                          onClick={() => setShowBackendModal(true)}
-                          className="px-5 py-2.5 rounded-xl bg-[#A3FF00] hover:bg-[#B5FF26] text-black font-extrabold text-xs uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap shadow-md group"
-                        >
-                          <span>{backendStatus === "connected" ? "Manage Tunnel" : "Connect My Laptop"}</span>
-                          <span className="group-hover:translate-x-0.5 transition-transform">→</span>
-                        </button>
-                      </div>
-
-                    </div>
-                  </div>
-
-                  {/* Marquee Animated Pill Track */}
-                  <div className={`w-full overflow-hidden py-5 mt-16 border-t border-b ${
-                    isDark ? 'bg-black/80 border-white/10' : 'bg-[#EBF3E5] border-[#D4DEC8]'
-                  }`}>
-                    <div className="flex whitespace-nowrap animate-marquee hover:[animation-play-state:paused] gap-4">
-                      {[...Array(2)].map((_, lIdx) => (
-                        <div key={lIdx} className="flex items-center gap-4">
-                          <div className="bg-[#A3FF00] text-black font-extrabold text-sm px-6 py-2.5 rounded-full flex items-center gap-2 shadow-sm">
-                            <span>+</span><span>Web Design & UI/UX</span>
-                          </div>
-                          <div className={`border font-semibold text-sm px-6 py-2.5 rounded-full flex items-center gap-2 ${
-                            isDark ? 'bg-[#18260D] text-[#A3FF00] border-[#A3FF00]/30' : 'bg-white text-neutral-900 border-[#C4D6B5]'
-                          }`}>
-                            <span>+</span><span>Deterministic CPU Inference</span>
-                          </div>
-                          <div className={`border font-semibold text-sm px-6 py-2.5 rounded-full flex items-center gap-2 ${
-                            isDark ? 'bg-[#18260D] text-slate-200 border-white/10' : 'bg-white text-neutral-800 border-[#C4D6B5]'
-                          }`}>
-                            <span>+</span><span>Exact-Match & Tolerance Scoring</span>
-                          </div>
-                          <div className="bg-[#A3FF00] text-black font-extrabold text-sm px-6 py-2.5 rounded-full flex items-center gap-2 shadow-sm">
-                            <span>+</span><span>Quantized Gemma 4 & SmolLM2</span>
-                          </div>
-                          <div className={`border font-semibold text-sm px-6 py-2.5 rounded-full flex items-center gap-2 ${
-                            isDark ? 'bg-[#18260D] text-[#A3FF00] border-[#A3FF00]/30' : 'bg-white text-neutral-900 border-[#C4D6B5]'
-                          }`}>
-                            <span>+</span><span>Resident Memory Tracking (RSS)</span>
-                          </div>
-                          <div className="bg-[#A3FF00] text-black font-extrabold text-sm px-6 py-2.5 rounded-full flex items-center gap-2 shadow-sm">
-                            <span>+</span><span>Zero-GPU Commodity Hardware</span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </section>
-
-                {/* Section 2: Core Capabilities */}
-                <section className="py-24 border-b border-white/5">
-                  <div className="max-w-7xl mx-auto px-6">
-                    <div className="mb-14">
-                      <h2 className="text-4xl sm:text-6xl font-black tracking-tight mb-3">
-                        Evaluation Capabilities
-                      </h2>
-                      <p className={`text-lg sm:text-xl font-normal max-w-2xl ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                        Deterministic metrics and hardware telemetry for small language models running without GPU acceleration.
-                      </p>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                      {/* Capability 1 */}
-                      <div 
-                        onClick={() => setNavView("run_benchmark")}
-                        className="bg-[#A3FF00] text-black p-8 sm:p-10 rounded-[32px] relative overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl flex flex-col justify-between min-h-[290px] cursor-pointer group"
-                      >
-                        <div className="flex items-start justify-between">
-                          <h3 className="text-2xl sm:text-3xl font-black tracking-tight max-w-[260px]">
-                            Deterministic CPU Benchmarking
-                          </h3>
-                          <div className="w-10 h-10 rounded-full bg-black/10 flex items-center justify-center text-xl font-black group-hover:scale-110 transition-transform">
-                            ↗
-                          </div>
-                        </div>
-                        <p className="text-black/80 font-medium text-sm max-w-sm mt-3">
-                          Exact string matching, multiple choice validation, and tolerance scoring with 0.0 greedy decoding.
-                        </p>
-                        <div className="self-end mt-4">
-                          <span className="font-mono text-xs font-black uppercase tracking-wider bg-black text-[#A3FF00] px-3 py-1.5 rounded-full">
-                            Launch Studio ↗
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Capability 2 */}
-                      <div 
-                        onClick={() => setNavView("leaderboard")}
-                        className="bg-[#A3FF00] text-black p-8 sm:p-10 rounded-[32px] relative overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl flex flex-col justify-between min-h-[290px] cursor-pointer group"
-                      >
-                        <div className="flex items-start justify-between">
-                          <h3 className="text-2xl sm:text-3xl font-black tracking-tight max-w-[260px]">
-                            Hardware Telemetry & Memory
-                          </h3>
-                          <div className="w-10 h-10 rounded-full bg-black/10 flex items-center justify-center text-xl font-black group-hover:scale-110 transition-transform">
-                            ↗
-                          </div>
-                        </div>
-                        <p className="text-black/80 font-medium text-sm max-w-sm mt-3">
-                          Measure process RSS memory, time-to-first-token (TTFT), tokens/sec, and CPU core utilization.
-                        </p>
-                        <div className="self-end mt-4">
-                          <span className="font-mono text-xs font-black uppercase tracking-wider bg-black text-[#A3FF00] px-3 py-1.5 rounded-full">
-                            View Leaderboard ↗
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </section>
-
-                {/* Section 3: Model Carousel Showcase */}
-                <section className="py-24 border-b border-white/5">
-                  <div className="max-w-7xl mx-auto px-6">
-                    <div className="mb-12">
-                      <h2 className="text-4xl sm:text-6xl font-black tracking-tight mb-3">
-                        Benchmark Models
-                      </h2>
-                      <p className={`text-lg sm:text-xl font-normal ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                        Standardized open-weight architectures verified on consumer CPU hardware.
-                      </p>
-                    </div>
-
-                    <div className="flex gap-6 overflow-x-auto pb-6 no-scrollbar snap-x">
-                      {VERIFIED_MODELS.map((model, idx) => (
-                        <div
-                          key={model.id}
-                          onClick={() => { setSelectedModel(model); setNavView("run_benchmark"); }}
-                          className={`flex-shrink-0 w-[290px] sm:w-[330px] rounded-[28px] overflow-hidden border transition-all duration-300 hover:-translate-y-1.5 cursor-pointer snap-start ${
-                            isDark 
-                              ? 'bg-neutral-950 border-neutral-800 hover:border-[#A3FF00] tb-card-shadow-dark' 
-                              : 'bg-white border-[#D4DEC8] hover:border-black tb-card-shadow-light'
-                          }`}
-                        >
-                          <div className="h-40 bg-neutral-900 p-6 flex flex-col justify-between border-b border-neutral-800">
-                            <span className="text-[10px] font-mono text-[#A3FF00] bg-[#A3FF00]/10 border border-[#A3FF00]/30 px-2.5 py-0.5 rounded-full w-fit">
-                              {model.badge}
-                            </span>
-                            <div>
-                              <h4 className="text-xl font-bold text-white">{model.name}</h4>
-                              <p className="text-xs text-neutral-400 font-mono">{model.developer}</p>
-                            </div>
-                          </div>
-                          <div className="p-5 space-y-4">
-                            <div className="grid grid-cols-2 gap-2 text-center">
-                              <div className={`p-3 rounded-xl border ${isDark ? 'bg-neutral-900 border-neutral-800' : 'bg-neutral-50 border-neutral-200'}`}>
-                                <div className="text-[10px] uppercase font-mono text-neutral-400">Accuracy</div>
-                                <div className="text-xl font-extrabold text-[#A3FF00] font-mono">{model.accuracy}%</div>
-                              </div>
-                              <div className={`p-3 rounded-xl border ${isDark ? 'bg-neutral-900 border-neutral-800' : 'bg-neutral-50 border-neutral-200'}`}>
-                                <div className="text-[10px] uppercase font-mono text-neutral-400">Latency</div>
-                                <div className={`text-xl font-extrabold font-mono ${isDark ? 'text-white' : 'text-neutral-900'}`}>{model.latencyMs}ms</div>
-                              </div>
-                            </div>
-                            <div className="flex items-center justify-between text-xs font-mono pt-1 text-neutral-500">
-                              <span>RAM: {model.memoryMb} MB</span>
-                              <span className="text-[#A3FF00] font-bold">Benchmark ↗</span>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </section>
-
-                {/* Section 4: 3D Robot & AI Integration */}
-                <section className="py-24 border-b border-white/5">
-                  <div className="max-w-7xl mx-auto px-6">
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-                      <div className="lg:col-span-7">
-                        <h2 className="text-4xl sm:text-6xl font-black tracking-tight mb-6">
-                          Autonomous CPU Benchmarking
-                        </h2>
-                        <p className={`text-lg sm:text-xl font-normal leading-relaxed mb-8 max-w-xl ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                          Reproducible evaluation pipelines designed for edge nodes, CI/CD runners, and developer workstations.
-                        </p>
-                        <div className="space-y-5">
-                          {[
-                            "Zero GPU Dependency — Pure CPU Optimization",
-                            "Strict 0.0 Greedy Decoding for Determinism",
-                            "Cloudflare Tunnel Integration for Laptop Inference"
-                          ].map((item, i) => (
-                            <div key={i} className="flex items-center gap-4">
-                              <div className="w-7 h-7 rounded-full bg-[#A3FF00] flex items-center justify-center flex-shrink-0 text-black font-black text-sm">
-                                ✓
-                              </div>
-                              <span className={`text-lg font-bold tracking-tight ${isDark ? 'text-white' : 'text-neutral-950'}`}>
-                                {item}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Robot Visual Illustration */}
-                      <div className="lg:col-span-5 flex justify-center">
-                        <div className="w-full max-w-sm animate-float-slow">
-                          <svg className="w-full h-auto drop-shadow-2xl" viewBox="0 0 400 460" fill="none">
-                            <path d="M140 260C140 220 170 200 200 200C230 200 260 220 260 260L330 300C360 320 370 360 350 400L310 460H90L50 400C30 360 40 320 70 300L140 260Z" fill="#F4F4F6"/>
-                            <g transform="translate(182, 335)">
-                              <circle cx="0" cy="0" r="18" fill="#A3FF00"/>
-                              <path d="M-4 -8L6 -8L-2 0L5 0L-5 8L-2 2L-6 2Z" fill="#000000"/>
-                            </g>
-                            <path d="M135 90C135 45 165 25 200 25C235 25 265 45 265 90C265 150 245 185 200 185C155 185 135 150 135 90Z" fill="#0A0D08" stroke="#162010" strokeWidth="6"/>
-                            <ellipse cx="132" cy="105" rx="10" ry="22" fill="#0F170B" stroke="#A3FF00" strokeWidth="3"/>
-                            <ellipse cx="268" cy="105" rx="10" ry="22" fill="#0F170B" stroke="#A3FF00" strokeWidth="3"/>
-                            <g opacity="0.9">
-                              <circle cx="175" cy="90" r="2.5" fill="#A3FF00"/><circle cx="185" cy="90" r="2.5" fill="#A3FF00"/><circle cx="195" cy="90" r="2.5" fill="#A3FF00"/><circle cx="205" cy="90" r="2.5" fill="#A3FF00"/><circle cx="215" cy="90" r="2.5" fill="#A3FF00"/><circle cx="225" cy="90" r="2.5" fill="#A3FF00"/>
-                              <circle cx="180" cy="100" r="2.5" fill="#A3FF00"/><circle cx="190" cy="100" r="2.5" fill="#A3FF00"/><circle cx="200" cy="100" r="2.5" fill="#A3FF00"/><circle cx="210" cy="100" r="2.5" fill="#A3FF00"/><circle cx="220" cy="100" r="2.5" fill="#A3FF00"/>
-                              <circle cx="185" cy="110" r="2.5" fill="#A3FF00"/><circle cx="195" cy="110" r="2.5" fill="#A3FF00"/><circle cx="205" cy="110" r="2.5" fill="#A3FF00"/><circle cx="215" cy="110" r="2.5" fill="#A3FF00"/>
-                            </g>
-                          </svg>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </section>
-
-                {/* Section 5: Let's talk & Quick Run */}
-                <section className="py-24">
-                  <div className="max-w-7xl mx-auto px-6">
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-                      <div className="lg:col-span-6">
-                        <h2 className="text-4xl sm:text-6xl font-black tracking-tight mb-6">
-                          Let's talk.
-                        </h2>
-                        {formSent ? (
-                          <div className={`p-8 rounded-3xl border ${isDark ? 'bg-neutral-900 border-white/10' : 'bg-white border-neutral-200'}`}>
-                            <div className="w-10 h-10 rounded-full bg-[#A3FF00] text-black font-black flex items-center justify-center mb-3">✓</div>
-                            <h4 className="text-xl font-bold mb-1">Message Dispatched</h4>
-                            <p className="text-neutral-400 text-sm mb-4">We will review your inquiry and follow up promptly.</p>
-                            <button onClick={() => setFormSent(false)} className="text-xs font-mono text-[#A3FF00] uppercase font-bold underline">Send another</button>
-                          </div>
-                        ) : (
-                          <form onSubmit={(e) => { e.preventDefault(); setFormSent(true); }} className="space-y-4">
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                              <input 
-                                type="text" required placeholder="Your name" value={contactForm.name} onChange={e => setContactForm({...contactForm, name: e.target.value})}
-                                className={`w-full p-4 rounded-2xl border outline-none text-sm transition-all ${
-                                  isDark ? 'bg-neutral-900/90 border-white/15 focus:border-[#A3FF00] text-white' : 'bg-white border-neutral-300 focus:border-black text-black'
-                                }`}
-                              />
-                              <input 
-                                type="email" required placeholder="you@company.com" value={contactForm.email} onChange={e => setContactForm({...contactForm, email: e.target.value})}
-                                className={`w-full p-4 rounded-2xl border outline-none text-sm transition-all ${
-                                  isDark ? 'bg-neutral-900/90 border-white/15 focus:border-[#A3FF00] text-white' : 'bg-white border-neutral-300 focus:border-black text-black'
-                                }`}
-                              />
-                            </div>
-                            <textarea 
-                              rows="4" required placeholder="Tell us what you have in mind" value={contactForm.message} onChange={e => setContactForm({...contactForm, message: e.target.value})}
-                              className={`w-full p-4 rounded-2xl border outline-none text-sm resize-none transition-all ${
-                                isDark ? 'bg-neutral-900/90 border-white/15 focus:border-[#A3FF00] text-white' : 'bg-white border-neutral-300 focus:border-black text-black'
-                              }`}
-                            />
-                            <button 
-                              type="submit"
-                              className="px-8 py-4 rounded-full bg-[#A3FF00] hover:bg-[#B5FF26] text-black font-extrabold text-sm tracking-tight flex items-center gap-2 shadow-md hover:shadow-lg transition-transform hover:-translate-y-0.5"
-                            >
-                              <span>Send message</span>
-                              <span className="text-lg">↗</span>
-                            </button>
-                          </form>
-                        )}
-                      </div>
-
-                      {/* Right: Quick In-Browser Benchmark Launch Card */}
-                      <div className={`lg:col-span-6 p-8 rounded-3xl border flex flex-col justify-between ${
-                        isDark ? 'bg-neutral-950 border-white/10 tb-card-shadow-dark' : 'bg-white border-neutral-300 tb-card-shadow-light'
-                      }`}>
-                        <div>
-                          <div className="text-xs font-mono text-[#A3FF00] uppercase font-bold tracking-widest mb-1">Interactive Studio</div>
-                          <h3 className="text-2xl font-black mb-3">Live CPU Benchmark Sandbox</h3>
-                          <p className={`text-sm mb-6 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                            Evaluate open-weight language models directly in your browser against <code>basic_v1.jsonl</code>.
-                          </p>
-                          <div className="space-y-4 mb-6">
-                            <label className="block text-xs font-mono text-neutral-400 uppercase">Select Target Model</label>
-                            <select
-                              value={selectedModel.id}
-                              onChange={e => setSelectedModel(VERIFIED_MODELS.find(m => m.id === e.target.value))}
-                              className={`w-full p-3.5 rounded-xl border font-mono text-xs outline-none ${
-                                isDark ? 'bg-neutral-900 border-neutral-800 text-white' : 'bg-neutral-50 border-neutral-300 text-black'
-                              }`}
-                            >
-                              {VERIFIED_MODELS.map(m => (
-                                <option key={m.id} value={m.id}>{m.name} ({m.parameters})</option>
-                              ))}
-                            </select>
-                          </div>
-                        </div>
-
-                        <div>
+                      {/* Terminal Quickstart Snippet */}
+                      <div className="pt-2">
+                        <div className="inline-flex items-center gap-3 px-4 py-2.5 rounded-md bg-[#121612]/90 border border-white/10 font-mono text-xs text-neutral-300">
+                          <span className="text-[#A3FF00]">$</span>
+                          <code>python scripts/serve.py</code>
                           <button
-                            onClick={executeBenchmark}
-                            disabled={isBenchmarking}
-                            className="w-full py-4 rounded-full bg-[#A3FF00] hover:bg-[#B5FF26] text-black font-extrabold text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-md transition-all disabled:opacity-50"
+                            onClick={() => {
+                              navigator.clipboard?.writeText("python scripts/serve.py");
+                              setCopiedCmd(true);
+                              setTimeout(() => setCopiedCmd(false), 1800);
+                            }}
+                            className="ml-2 text-[11px] px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-white transition-colors"
                           >
-                            {isBenchmarking ? `Evaluating (${execProgress}%)` : `▶ Run Benchmark (${selectedModel.name})`}
+                            {copiedCmd ? "Copied" : "Copy"}
                           </button>
                         </div>
                       </div>
@@ -1245,6 +815,225 @@
                   </div>
                 </section>
 
+                {/* SECTION 2: VERIFIED MODELS BENCHMARK STRIP */}
+                <section className={`py-20 border-b border-dashed ${isDark ? 'border-white/10' : 'border-[#D4DEC8]'}`}>
+                  <div className="max-w-7xl mx-auto px-6">
+                    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+                      <div>
+                        <div className="text-xs font-mono uppercase tracking-[0.18em] text-[#A3FF00] font-semibold mb-2">
+                          Verified Catalogue
+                        </div>
+                        <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
+                          Models tested on commodity CPUs
+                        </h2>
+                      </div>
+                      <button
+                        onClick={() => setNavView("leaderboard")}
+                        className="text-xs font-mono text-[#A3FF00] hover:underline self-start sm:self-auto min-h-[36px]"
+                      >
+                        Compare full leaderboard →
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                      {availableModelsList.map((model) => (
+                        <button
+                          key={model.id}
+                          onClick={() => { setSelectedModel(model); setNavView("run_benchmark"); }}
+                          className={`text-left p-6 rounded-lg border transition-all hover:-translate-y-0.5 flex flex-col justify-between ${surfaceCls} ${
+                            isDark ? 'hover:border-[#A3FF00]/60' : 'hover:border-black'
+                          }`}
+                        >
+                          <div>
+                            <div className="flex items-center justify-between gap-2 mb-3">
+                              <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-[#A3FF00]/10 border border-[#A3FF00]/30 text-[#A3FF00]">
+                                {model.badge}
+                              </span>
+                              <span className={`text-[11px] font-mono ${mutedText}`}>{model.runtime}</span>
+                            </div>
+                            <h3 className="text-lg font-bold mb-1">{model.name}</h3>
+                            <p className={`text-xs mb-5 ${mutedText}`}>{model.description}</p>
+                          </div>
+
+                          <div className={`grid grid-cols-3 gap-2 pt-4 border-t font-mono text-xs ${
+                            isDark ? 'border-white/10' : 'border-[#D4DEC8]'
+                          }`}>
+                            <div>
+                              <span className={`block text-[10px] ${mutedText}`}>ACC</span>
+                              <span className="font-bold text-[#A3FF00]">{model.accuracy}%</span>
+                            </div>
+                            <div>
+                              <span className={`block text-[10px] ${mutedText}`}>LATENCY</span>
+                              <span className="font-bold">{model.latencyMs}ms</span>
+                            </div>
+                            <div>
+                              <span className={`block text-[10px] ${mutedText}`}>RAM</span>
+                              <span className="font-bold">{model.memoryMb}MB</span>
+                            </div>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+
+                {/* SECTION 3: PIPELINE ARCHITECTURE */}
+                <section className={`py-20 border-b border-dashed ${isDark ? 'border-white/10' : 'border-[#D4DEC8]'}`}>
+                  <div className="max-w-7xl mx-auto px-6">
+                    <div className="mb-10 max-w-2xl">
+                      <div className="text-xs font-mono uppercase tracking-[0.18em] text-[#A3FF00] font-semibold mb-2">
+                        Architecture
+                      </div>
+                      <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3">
+                        Reproducible grading from prompt to SQLite
+                      </h2>
+                      <p className={`text-sm sm:text-base ${mutedText}`}>
+                        Every evaluation runs locally on your machine with pinned decoding parameters and live hardware telemetry.
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                      {[
+                        {
+                          step: "01 / RUNTIME",
+                          title: "Pure CPU Inference",
+                          body: "Executes Ollama (GGUF q4_K_M) and Hugging Face Transformers adapters on standard laptop CPUs without CUDA."
+                        },
+                        {
+                          step: "02 / SCORING",
+                          title: "Deterministic Grading",
+                          body: "Temperature 0.0 greedy decoding graded against multiple-choice, numeric, exact-match, and JSON schema rules."
+                        },
+                        {
+                          step: "03 / BRIDGE",
+                          title: "Cloudflare Tunnel SSE",
+                          body: "Connect this Vercel studio directly to your laptop's FastAPI/Starlette server over HTTPS with live SSE logs."
+                        }
+                      ].map(card => (
+                        <div key={card.step} className={`p-6 rounded-lg border ${surfaceCls}`}>
+                          <div className="text-xs font-mono text-[#A3FF00] mb-3">{card.step}</div>
+                          <h3 className="text-lg font-bold mb-2">{card.title}</h3>
+                          <p className={`text-sm leading-relaxed ${mutedText}`}>{card.body}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+
+                {/* SECTION 4: QUICK SANDBOX & CONTACT */}
+                <section className="py-20">
+                  <div className="max-w-7xl mx-auto px-6">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                      <div className={`lg:col-span-6 p-8 rounded-lg border ${surfaceCls}`}>
+                        <div className="text-xs font-mono uppercase tracking-[0.18em] text-[#A3FF00] font-semibold mb-2">
+                          Feedback & Issues
+                        </div>
+                        <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight mb-4">
+                          Report a benchmark issue
+                        </h2>
+                        {formSent ? (
+                          <div className={`p-6 rounded-md border ${subSurfaceCls}`}>
+                            <div className="text-sm font-bold text-[#A3FF00] mb-1">✓ Note captured locally</div>
+                            <p className={`text-xs mb-4 ${mutedText}`}>
+                              For tracked bug reports or model requests, open an issue on GitHub so contributors can follow up.
+                            </p>
+                            <div className="flex flex-wrap gap-3">
+                              <a
+                                href="https://github.com/shettyadithyar76-prog/tinybench/issues/new"
+                                target="_blank"
+                                rel="noreferrer"
+                                className="px-4 py-2 rounded-md bg-[#A3FF00] text-black text-xs font-bold"
+                              >
+                                Open GitHub Issue →
+                              </a>
+                              <button onClick={() => setFormSent(false)} className="text-xs font-mono underline">
+                                Reset
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <form onSubmit={(e) => { e.preventDefault(); setFormSent(true); }} className="space-y-3">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                              <input
+                                type="text" required placeholder="Your name"
+                                value={contactForm.name}
+                                onChange={e => setContactForm({ ...contactForm, name: e.target.value })}
+                                className={`w-full px-3.5 py-2.5 rounded-md border text-sm outline-none focus:border-[#A3FF00] ${subSurfaceCls}`}
+                              />
+                              <input
+                                type="email" required placeholder="you@example.com"
+                                value={contactForm.email}
+                                onChange={e => setContactForm({ ...contactForm, email: e.target.value })}
+                                className={`w-full px-3.5 py-2.5 rounded-md border text-sm outline-none focus:border-[#A3FF00] ${subSurfaceCls}`}
+                              />
+                            </div>
+                            <textarea
+                              rows="3" required placeholder="Model request, hardware profile, or feedback..."
+                              value={contactForm.message}
+                              onChange={e => setContactForm({ ...contactForm, message: e.target.value })}
+                              className={`w-full px-3.5 py-2.5 rounded-md border text-sm resize-none outline-none focus:border-[#A3FF00] ${subSurfaceCls}`}
+                            />
+                            <button
+                              type="submit"
+                              className="px-5 py-2.5 rounded-md bg-[#A3FF00] hover:bg-[#B5FF26] text-black font-bold text-sm min-h-[44px]"
+                            >
+                              Prepare Issue Note →
+                            </button>
+                          </form>
+                        )}
+                      </div>
+
+                      <div className={`lg:col-span-6 p-8 rounded-lg border flex flex-col justify-between ${surfaceCls}`}>
+                        <div>
+                          <div className="text-xs font-mono uppercase tracking-[0.18em] text-[#A3FF00] font-semibold mb-2">
+                            Interactive Studio
+                          </div>
+                          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight mb-3">
+                            Live CPU Benchmark Runner
+                          </h2>
+                          <p className={`text-sm mb-6 ${mutedText}`}>
+                            Dispatch real inference to your laptop via Cloudflare Tunnel or test the grading pipeline instantly in-browser against <code className="font-mono text-[#A3FF00]">basic_v1.jsonl</code>.
+                          </p>
+                        </div>
+
+                        <div className="space-y-4">
+                          <div>
+                            <label className={`block text-xs font-mono mb-1.5 ${mutedText}`}>Target Model</label>
+                            <select
+                              value={selectedModel.id}
+                              onChange={(e) => {
+                                const found = availableModelsList.find(m => m.id === e.target.value);
+                                if (found) setSelectedModel(found);
+                              }}
+                              className={`w-full px-3.5 py-2.5 rounded-md border font-mono text-xs outline-none focus:border-[#A3FF00] ${subSurfaceCls}`}
+                            >
+                              {availableModelsList.map(m => (
+                                <option key={m.id} value={m.id}>{m.name} ({m.runtime})</option>
+                              ))}
+                            </select>
+                          </div>
+
+                          <div className="flex flex-wrap gap-3">
+                            <button
+                              onClick={() => { setNavView("run_benchmark"); executeBenchmark(); }}
+                              className="px-5 py-2.5 rounded-md bg-[#A3FF00] hover:bg-[#B5FF26] text-black font-bold text-sm min-h-[44px]"
+                            >
+                              Launch Benchmark →
+                            </button>
+                            <button
+                              onClick={() => setNavView("dataset_explorer")}
+                              className={`px-5 py-2.5 rounded-md border text-sm font-semibold min-h-[44px] ${
+                                isDark ? 'border-white/15 hover:border-[#A3FF00]' : 'border-[#D4DEC8] hover:border-black'
+                              }`}
+                            >
+                              Browse 35 Tasks
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
               </div>
             )}
 
@@ -1252,103 +1041,96 @@
             {navView === "run_benchmark" && (
               <div className="max-w-7xl mx-auto px-6 py-12">
                 <div className="mb-8">
-                  <div className="text-xs font-mono uppercase text-[#A3FF00] tracking-widest font-bold">Runner Studio</div>
-                  <h1 className="text-4xl sm:text-5xl font-black tracking-tight mb-2">Configure & Execute Benchmark</h1>
-                  <p className={`text-sm ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                    Select approved open-weight models, target dataset parameters, and launch CPU inference runs.
+                  <div className="text-xs font-mono uppercase tracking-[0.18em] text-[#A3FF00] font-semibold mb-1">Execution Console</div>
+                  <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-2">Run CPU Benchmark</h1>
+                  <p className={`text-sm ${mutedText}`}>
+                    Configure decoding parameters and dispatch evaluation to your connected laptop or in-browser simulator.
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                  {/* Left Controls */}
-                  <div className={`lg:col-span-7 p-6 rounded-3xl border space-y-6 ${
-                    isDark ? 'bg-app-surfaceDark border-white/10' : 'bg-white border-[#D4DEC8]'
-                  }`}>
-                    <div>
-                      <div className="flex items-center justify-between mb-2">
-                        <label className="block text-xs font-mono uppercase font-bold text-neutral-400">1. Target Architecture</label>
-                        {backendStatus === "connected" && (
-                          <span className="text-[10px] font-mono text-[#A3FF00] bg-[#A3FF00]/10 px-2 py-0.5 rounded-full border border-[#A3FF00]/20 font-bold">
-                            Live Laptop Models Synced
-                          </span>
-                        )}
-                      </div>
-                      <select 
-                        value={selectedModel.id}
-                        onChange={e => setSelectedModel(availableModelsList.find(m => m.id === e.target.value) || VERIFIED_MODELS[0])}
-                        className={`w-full p-3.5 rounded-xl border text-sm font-semibold outline-none ${
-                          isDark ? 'bg-neutral-900 border-neutral-800 text-white' : 'bg-neutral-50 border-neutral-300 text-black'
-                        }`}
-                      >
-                        {availableModelsList.map(m => (
-                          <option key={m.id} value={m.id}>
-                            {m.name} — {m.developer} {m.is_ready ? "✓ (Ready on Laptop)" : (m.is_installed ? "✓ (Installed)" : "")}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    {/* Backend & Cloudflare Tunnel Connector */}
-                    <div className={`p-4 rounded-2xl border ${isDark ? 'bg-neutral-900/60 border-white/10' : 'bg-neutral-50 border-neutral-200'}`}>
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="flex items-center gap-2">
-                          <span className={`w-2 h-2 rounded-full ${backendStatus === "connected" ? "bg-emerald-400" : "bg-neutral-500"}`} />
-                          <span className="text-xs font-mono font-bold uppercase text-[#A3FF00]">Laptop Backend (Cloudflare Tunnel)</span>
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                  <div className="lg:col-span-7 space-y-6">
+                    {/* Backend Status Card */}
+                    <div className={`p-6 rounded-lg border ${surfaceCls}`}>
+                      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <div>
+                          <h2 className="font-bold text-base">Laptop Backend (Cloudflare Tunnel)</h2>
+                          <p className={`text-xs font-mono ${mutedText}`}>
+                            {backendStatus === "connected" ? `Connected: ${backendUrl}` : "Not connected — fallback runs in-browser simulator"}
+                          </p>
                         </div>
-                        <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-bold ${
-                          backendStatus === "connected" ? "bg-emerald-500/20 text-emerald-400" : (backendStatus === "connecting" ? "bg-amber-500/20 text-amber-400" : "bg-neutral-500/20 text-neutral-400")
-                        }`}>
-                          {backendStatus.toUpperCase()}
-                        </span>
-                      </div>
-                      <div className="flex gap-2">
-                        <input 
-                          type="text" 
-                          value={backendUrl} 
-                          onChange={e => setBackendUrl(e.target.value)} 
-                          placeholder="https://your-tunnel.trycloudflare.com or http://127.0.0.1:8000"
-                          className={`flex-1 px-3 py-2 text-xs font-mono rounded-lg border outline-none ${
-                            isDark ? 'bg-black border-neutral-800 text-white' : 'bg-white border-neutral-300 text-black'
+                        <button
+                          onClick={() => setShowBackendModal(true)}
+                          className={`px-3.5 py-2 rounded-md text-xs font-mono font-bold border min-h-[38px] ${
+                            backendStatus === "connected"
+                              ? 'border-emerald-500/40 text-emerald-400 bg-emerald-500/10'
+                              : 'bg-[#A3FF00] border-[#A3FF00] text-black'
                           }`}
-                        />
-                        <button 
-                          onClick={() => connectBackend(backendUrl)}
-                          className="px-4 py-2 rounded-lg bg-[#A3FF00] text-black font-bold text-xs uppercase"
                         >
-                          {backendStatus === "connecting" ? "Connecting..." : "Connect"}
+                          {backendStatus === "connected" ? "Configure Tunnel" : "Connect Laptop"}
                         </button>
                       </div>
+
                       {backendInfo?.system && (
-                        <div className="mt-3 text-[11px] font-mono text-neutral-400 flex flex-wrap gap-x-4 gap-y-1">
-                          <span>CPU: <strong className="text-white">{backendInfo.system.cpu_name}</strong></span>
-                          <span>Cores: <strong className="text-[#A3FF00]">{backendInfo.system.cpu_count_logical}</strong></span>
-                          <span>RAM: <strong className="text-[#A3FF00]">{backendInfo.system.total_ram_gb} GB</strong></span>
-                          <span>Ollama: <strong className={backendInfo.ollama?.available ? "text-emerald-400" : "text-neutral-500"}>{backendInfo.ollama?.available ? "Online" : "Off"}</strong></span>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono">
+                          <div className={`p-2.5 rounded border ${subSurfaceCls}`}>
+                            <span className={`block text-[10px] ${mutedText}`}>CORES</span>
+                            <span className="font-bold text-[#A3FF00]">{backendInfo.system.cpu_count_logical} Logical</span>
+                          </div>
+                          <div className={`p-2.5 rounded border ${subSurfaceCls}`}>
+                            <span className={`block text-[10px] ${mutedText}`}>RAM</span>
+                            <span className="font-bold">{backendInfo.system.total_ram_gb} GB</span>
+                          </div>
+                          <div className={`p-2.5 rounded border ${subSurfaceCls}`}>
+                            <span className={`block text-[10px] ${mutedText}`}>OLLAMA</span>
+                            <span className={`font-bold ${backendInfo.ollama?.available ? 'text-emerald-400' : mutedText}`}>
+                              {backendInfo.ollama?.available ? "Active" : "Offline"}
+                            </span>
+                          </div>
+                          <div className={`p-2.5 rounded border ${subSurfaceCls}`}>
+                            <span className={`block text-[10px] ${mutedText}`}>STATE</span>
+                            <span className="font-bold">{backendInfo.active_execution_status}</span>
+                          </div>
                         </div>
                       )}
                     </div>
 
-                    {/* Dataset Scope & Generation Parameters */}
-                    <div className="space-y-4">
+                    {/* Configuration Panel */}
+                    <div className={`p-6 rounded-lg border space-y-5 ${surfaceCls}`}>
                       <div>
-                        <div className="flex items-center justify-between mb-2">
-                          <label className="block text-xs font-mono uppercase font-bold text-neutral-400">2. Evaluation Scope</label>
-                          <span className="text-xs font-mono text-[#A3FF00] font-bold">{benchmarkScope} Tasks</span>
-                        </div>
+                        <label className={`block text-xs font-mono uppercase mb-2 ${mutedText}`}>Select Model</label>
+                        <select
+                          value={selectedModel.id}
+                          onChange={e => {
+                            const found = availableModelsList.find(m => m.id === e.target.value);
+                            if (found) setSelectedModel(found);
+                          }}
+                          className={`w-full px-3.5 py-2.5 rounded-md border font-mono text-xs outline-none focus:border-[#A3FF00] ${subSurfaceCls}`}
+                        >
+                          {availableModelsList.map(m => (
+                            <option key={m.id} value={m.id}>
+                              {m.name} — {m.runtime} {m.is_ready ? "(Ready)" : ""}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className={`block text-xs font-mono uppercase mb-2 ${mutedText}`}>Task Scope</label>
                         <div className="grid grid-cols-3 gap-2">
                           {[
-                            { count: 5, label: "Quick 5" },
-                            { count: 15, label: "Standard 15" },
-                            { count: 35, label: "Full 35" }
+                            { count: 5, label: "Quick (5)" },
+                            { count: 15, label: "Standard (15)" },
+                            { count: 35, label: "Full Suite (35)" }
                           ].map(s => (
                             <button
                               type="button"
                               key={s.count}
                               onClick={() => setBenchmarkScope(s.count)}
-                              className={`p-3 rounded-xl border text-center font-mono text-xs font-bold transition-all ${
+                              className={`py-2.5 px-3 rounded-md border font-mono text-xs font-bold min-h-[40px] transition-colors ${
                                 benchmarkScope === s.count
-                                  ? 'border-[#A3FF00] bg-[#A3FF00]/15 text-[#A3FF00] shadow-sm'
-                                  : (isDark ? 'border-neutral-800 text-neutral-400 hover:border-neutral-700' : 'border-neutral-200 text-neutral-600 hover:border-neutral-300')
+                                  ? 'border-[#A3FF00] bg-[#A3FF00]/15 text-[#A3FF00]'
+                                  : (isDark ? 'border-white/10 text-neutral-400 hover:border-white/30' : 'border-[#D4DEC8] text-neutral-600')
                               }`}
                             >
                               {s.label}
@@ -1357,103 +1139,94 @@
                         </div>
                       </div>
 
-                      {/* Generation Parameter Sliders */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                          <div className="flex items-center justify-between text-xs font-mono mb-1">
-                            <span className="text-neutral-400">Temperature:</span>
-                            <span className="font-bold text-[#A3FF00]">{benchmarkTemp.toFixed(1)} {benchmarkTemp === 0.0 ? "(Greedy / Deterministic)" : ""}</span>
+                          <div className="flex justify-between text-xs font-mono mb-1">
+                            <span className={mutedText}>Temperature</span>
+                            <span className="font-bold text-[#A3FF00]">{benchmarkTemp.toFixed(1)}</span>
                           </div>
-                          <input 
-                            type="range"
-                            min="0.0"
-                            max="1.0"
-                            step="0.1"
+                          <input
+                            type="range" min="0.0" max="1.0" step="0.1"
                             value={benchmarkTemp}
                             onChange={e => setBenchmarkTemp(parseFloat(e.target.value))}
                             className="w-full accent-[#A3FF00]"
                           />
                         </div>
                         <div>
-                          <div className="flex items-center justify-between text-xs font-mono mb-1">
-                            <span className="text-neutral-400">Max Tokens:</span>
+                          <div className="flex justify-between text-xs font-mono mb-1">
+                            <span className={mutedText}>Max Tokens</span>
                             <span className="font-bold">{benchmarkMaxTokens}</span>
                           </div>
-                          <input 
-                            type="range"
-                            min="128"
-                            max="512"
-                            step="64"
+                          <input
+                            type="range" min="128" max="512" step="64"
                             value={benchmarkMaxTokens}
                             onChange={e => setBenchmarkMaxTokens(parseInt(e.target.value))}
                             className="w-full accent-[#A3FF00]"
                           />
                         </div>
                       </div>
-                    </div>
 
-                    {/* Launch Benchmark Button */}
-                    <button
-                      onClick={executeBenchmark}
-                      disabled={isBenchmarking}
-                      className="w-full py-4 rounded-xl bg-[#A3FF00] hover:bg-[#B5FF26] text-black font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg disabled:opacity-50"
-                    >
-                      {isBenchmarking ? `Evaluating Benchmark (${execProgress}%)` : `🚀 Launch CPU Benchmark Run`}
-                    </button>
+                      <button
+                        onClick={() => executeBenchmark()}
+                        disabled={isBenchmarking}
+                        className="w-full py-3 rounded-md bg-[#A3FF00] hover:bg-[#B5FF26] text-black font-bold text-sm disabled:opacity-50 min-h-[46px]"
+                      >
+                        {isBenchmarking ? `Running Evaluation (${execProgress}%)...` : `Launch CPU Benchmark Run →`}
+                      </button>
+                    </div>
                   </div>
 
-                  {/* Right Model Specs & Live Step Stream */}
+                  {/* Right Telemetry Feed */}
                   <div className="lg:col-span-5 space-y-6">
-                    <div className={`p-6 rounded-3xl border ${isDark ? 'bg-app-surfaceDark border-white/10' : 'bg-white border-[#D4DEC8]'}`}>
-                      <div className="flex items-center justify-between mb-4">
-                        <h4 className="font-extrabold text-lg">{selectedModel.name}</h4>
-                        <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-[#A3FF00] text-black font-bold">{selectedModel.runtime}</span>
+                    <div className={`p-6 rounded-lg border ${surfaceCls}`}>
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                        <h3 className="font-bold text-base">{selectedModel.name}</h3>
+                        <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-[#A3FF00]/15 text-[#A3FF00] border border-[#A3FF00]/30">
+                          {selectedModel.runtime}
+                        </span>
                       </div>
-                      <p className={`text-xs mb-4 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>{selectedModel.description}</p>
+                      <p className={`text-xs mb-4 ${mutedText}`}>{selectedModel.description}</p>
                       <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-                        <div className={`p-2.5 rounded-lg border ${isDark ? 'bg-neutral-900 border-neutral-800' : 'bg-neutral-50 border-neutral-200'}`}>
-                          <span className="text-neutral-500 block text-[10px]">PARAMS</span>
+                        <div className={`p-2.5 rounded border ${subSurfaceCls}`}>
+                          <span className={`block text-[10px] ${mutedText}`}>PARAMS</span>
                           <span className="font-bold">{selectedModel.parameters}</span>
                         </div>
-                        <div className={`p-2.5 rounded-lg border ${isDark ? 'bg-neutral-900 border-neutral-800' : 'bg-neutral-50 border-neutral-200'}`}>
-                          <span className="text-neutral-500 block text-[10px]">QUANTIZATION</span>
+                        <div className={`p-2.5 rounded border ${subSurfaceCls}`}>
+                          <span className={`block text-[10px] ${mutedText}`}>QUANT</span>
                           <span className="font-bold">{selectedModel.quantization}</span>
                         </div>
-                        <div className={`p-2.5 rounded-lg border ${isDark ? 'bg-neutral-900 border-neutral-800' : 'bg-neutral-50 border-neutral-200'}`}>
-                          <span className="text-neutral-500 block text-[10px]">REC. RAM</span>
+                        <div className={`p-2.5 rounded border ${subSurfaceCls}`}>
+                          <span className={`block text-[10px] ${mutedText}`}>REC RAM</span>
                           <span className="font-bold text-[#A3FF00]">{selectedModel.recRamMb} MB</span>
                         </div>
-                        <div className={`p-2.5 rounded-lg border ${isDark ? 'bg-neutral-900 border-neutral-800' : 'bg-neutral-50 border-neutral-200'}`}>
-                          <span className="text-neutral-500 block text-[10px]">DOWNLOAD</span>
+                        <div className={`p-2.5 rounded border ${subSurfaceCls}`}>
+                          <span className={`block text-[10px] ${mutedText}`}>SIZE</span>
                           <span className="font-bold">{selectedModel.downloadSize}</span>
                         </div>
                       </div>
                     </div>
 
-                    {/* Live Progress Logs & Live Hardware Stats */}
-                    <div className={`p-6 rounded-3xl border ${isDark ? 'bg-app-surfaceDark border-white/10' : 'bg-white border-[#D4DEC8]'}`}>
+                    <div className={`p-6 rounded-lg border ${surfaceCls}`}>
                       <div className="flex items-center justify-between mb-3">
-                        <h4 className="text-xs font-mono font-bold uppercase tracking-widest text-[#A3FF00]">Live Telemetry Feed</h4>
+                        <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#A3FF00]">Live Telemetry Feed</h3>
                         {liveHardwareTelemetry && (
-                          <div className="flex items-center gap-2 text-[10px] font-mono text-neutral-400">
-                            <span>CPU: <strong className="text-white">{liveHardwareTelemetry.cpu_percent || 0}%</strong></span>
+                          <div className="flex gap-3 text-[11px] font-mono">
+                            <span>CPU: <strong>{liveHardwareTelemetry.cpu_percent || 0}%</strong></span>
                             <span>RAM: <strong className="text-[#A3FF00]">{liveHardwareTelemetry.ram_percent || 0}%</strong></span>
                           </div>
                         )}
                       </div>
-                      <div className={`p-3 rounded-xl border font-mono text-xs max-h-56 overflow-y-auto space-y-2 ${
-                        isDark ? 'bg-neutral-950 border-neutral-900 text-neutral-300' : 'bg-neutral-50 border-neutral-200 text-neutral-800'
-                      }`}>
+                      <div className={`p-3 rounded-md border font-mono text-xs max-h-64 overflow-y-auto space-y-1.5 ${subSurfaceCls}`}>
                         {execLogs.length === 0 ? (
-                          <div className="text-neutral-500 text-center py-6">Awaiting benchmark launch...</div>
+                          <div className={`text-center py-8 ${mutedText}`}>Awaiting benchmark launch...</div>
                         ) : (
                           execLogs.map((log, i) => (
                             <div key={i} className="flex justify-between items-center text-[11px] py-1 border-b border-white/5 last:border-none">
                               <span>{log.task_id}</span>
-                              <span className="text-neutral-500">{log.category}</span>
-                              <span className="text-neutral-400">{log.latency_seconds}s</span>
+                              <span className={mutedText}>{log.category}</span>
+                              <span>{log.latency_seconds}s</span>
                               <span className={log.is_correct ? "text-[#A3FF00] font-bold" : "text-rose-500 font-bold"}>
-                                {log.is_correct ? "✓ PASS" : "✗ FAIL"}
+                                {log.is_correct ? "PASS" : "FAIL"}
                               </span>
                             </div>
                           ))
@@ -1465,37 +1238,27 @@
               </div>
             )}
 
-            {/* VIEW 3: RUN DETAILS & TASK AUDIT */}
+            {/* VIEW 3: RUN DETAILS */}
             {navView === "run_details" && (
               <div className="max-w-7xl mx-auto px-6 py-12">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
                   <div>
-                    <div className="text-xs font-mono uppercase text-[#A3FF00] tracking-widest font-bold">Run Inspector</div>
-                    <h1 className="text-4xl sm:text-5xl font-black tracking-tight mb-2">Run Diagnostics & Audit</h1>
-                    <p className={`text-sm ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                      Granular inspection of task responses, exact-match outcomes, and latency telemetry.
-                    </p>
+                    <div className="text-xs font-mono uppercase tracking-[0.18em] text-[#A3FF00] font-semibold mb-1">Run Inspector</div>
+                    <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">Run Diagnostics & Audit</h1>
                   </div>
-
-                  {/* Run Switcher Dropdown & Live Refresh */}
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     {backendStatus === "connected" && (
                       <button
                         onClick={() => connectBackend(backendUrl)}
-                        className="px-3 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-[#A3FF00] text-xs font-mono text-[#A3FF00] flex items-center gap-1.5 transition-colors"
-                        title="Refresh runs from local laptop SQLite database"
+                        className="px-3 py-2 rounded-md border border-white/15 hover:border-[#A3FF00] text-xs font-mono text-[#A3FF00] min-h-[38px]"
                       >
-                        <span>🔄</span>
-                        <span className="hidden sm:inline">Sync Laptop DB</span>
+                        Sync Laptop DB
                       </button>
                     )}
-                    <span className="text-xs font-mono text-neutral-400">Select Run:</span>
                     <select
                       value={activeRunId}
                       onChange={e => setActiveRunId(e.target.value)}
-                      className={`p-2.5 rounded-xl border text-xs font-mono font-bold outline-none ${
-                        isDark ? 'bg-neutral-900 border-neutral-700 text-white' : 'bg-white border-neutral-300 text-black'
-                      }`}
+                      className={`px-3 py-2 rounded-md border text-xs font-mono font-bold outline-none min-h-[38px] max-w-full ${subSurfaceCls}`}
                     >
                       {runs.map(r => (
                         <option key={r.run_id} value={r.run_id}>{r.model_name} ({r.accuracy}%) — {r.run_id}</option>
@@ -1504,114 +1267,82 @@
                   </div>
                 </div>
 
-                {/* KPI 4 Cards */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
-                  <div className={`p-5 rounded-2xl border ${isDark ? 'bg-app-surfaceDark border-white/10' : 'bg-white border-[#D4DEC8]'}`}>
-                    <div className="text-[10px] font-mono text-neutral-400 uppercase">Accuracy</div>
-                    <div className="text-3xl font-extrabold text-[#A3FF00] font-mono mt-1">{activeRun.accuracy}%</div>
-                    <div className="text-xs text-neutral-500 mt-1">Target Answer Match</div>
-                  </div>
-                  <div className={`p-5 rounded-2xl border ${isDark ? 'bg-app-surfaceDark border-white/10' : 'bg-white border-[#D4DEC8]'}`}>
-                    <div className="text-[10px] font-mono text-neutral-400 uppercase">Exact Match</div>
-                    <div className="text-3xl font-extrabold font-mono mt-1">{activeRun.exact_match_rate}%</div>
-                    <div className="text-xs text-neutral-500 mt-1">String Exact Match</div>
-                  </div>
-                  <div className={`p-5 rounded-2xl border ${isDark ? 'bg-app-surfaceDark border-white/10' : 'bg-white border-[#D4DEC8]'}`}>
-                    <div className="text-[10px] font-mono text-neutral-400 uppercase">Median Latency</div>
-                    <div className="text-3xl font-extrabold font-mono mt-1">{(activeRun.median_latency * 1000).toFixed(0)}ms</div>
-                    <div className="text-xs text-neutral-500 mt-1">CPU Wall Clock</div>
-                  </div>
-                  <div className={`p-5 rounded-2xl border ${isDark ? 'bg-app-surfaceDark border-white/10' : 'bg-white border-[#D4DEC8]'}`}>
-                    <div className="text-[10px] font-mono text-neutral-400 uppercase">Peak Memory</div>
-                    <div className="text-3xl font-extrabold font-mono mt-1">{activeRun.peak_memory_mb} MB</div>
-                    <div className="text-xs text-neutral-500 mt-1">Resident Set Size</div>
-                  </div>
+                  {[
+                    { label: "Accuracy", val: `${activeRun.accuracy}%`, accent: true },
+                    { label: "Exact Match", val: `${activeRun.exact_match_rate}%` },
+                    { label: "Median Latency", val: `${(activeRun.median_latency * 1000).toFixed(0)}ms` },
+                    { label: "Peak Memory", val: `${activeRun.peak_memory_mb} MB` }
+                  ].map(kpi => (
+                    <div key={kpi.label} className={`p-5 rounded-lg border ${surfaceCls}`}>
+                      <div className={`text-[10px] font-mono uppercase ${mutedText}`}>{kpi.label}</div>
+                      <div className={`text-2xl sm:text-3xl font-extrabold font-mono mt-1 ${kpi.accent ? 'text-[#A3FF00]' : ''}`}>{kpi.val}</div>
+                    </div>
+                  ))}
                 </div>
 
-                {/* Task by Task Audit */}
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-extrabold text-xl">Task-by-Task Audit Trail ({activeRun.task_results?.length || 0})</h3>
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => {
-                          const blob = new Blob([JSON.stringify(activeRun, null, 2)], { type: "application/json" });
-                          const a = document.createElement("a");
-                          a.href = URL.createObjectURL(blob);
-                          a.download = `${activeRun.run_id}.json`;
-                          a.click();
-                        }}
-                        className="px-3.5 py-1.5 rounded-lg border border-[#A3FF00]/40 text-[#A3FF00] hover:bg-[#A3FF00] hover:text-black font-mono text-xs font-bold transition-colors"
-                      >
-                        Download JSON Artifact
-                      </button>
-                    </div>
-                  </div>
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="font-bold text-lg">Task Audit Trail ({activeRun.task_results?.length || 0})</h2>
+                  <button
+                    onClick={() => {
+                      const blob = new Blob([JSON.stringify(activeRun, null, 2)], { type: "application/json" });
+                      const a = document.createElement("a");
+                      a.href = URL.createObjectURL(blob);
+                      a.download = `${activeRun.run_id}.json`;
+                      a.click();
+                    }}
+                    className="px-3.5 py-2 rounded-md border border-[#A3FF00]/40 text-[#A3FF00] hover:bg-[#A3FF00] hover:text-black font-mono text-xs font-bold transition-colors"
+                  >
+                    Export JSON
+                  </button>
+                </div>
 
-                  <div className="space-y-3">
-                    {activeRun.task_results?.map((task, i) => (
-                      <div 
-                        key={i} 
-                        className={`p-5 rounded-2xl border space-y-3 transition-colors ${
-                          isDark ? 'bg-app-surfaceDark border-white/10' : 'bg-white border-[#D4DEC8]'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                          <div className="flex items-center gap-3">
-                            <span className="font-mono text-xs font-bold text-[#A3FF00]">{task.task_id}</span>
-                            <span className="text-xs text-neutral-500 font-mono">[{task.category}]</span>
-                          </div>
-                          <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-bold ${
-                            task.is_correct ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'
-                          }`}>
-                            {task.is_correct ? "✓ PASSED" : "✗ FAILED"}
-                          </span>
+                <div className="space-y-3">
+                  {activeRun.task_results?.map((task, i) => (
+                    <div key={i} className={`p-5 rounded-lg border space-y-3 ${surfaceCls}`}>
+                      <div className="flex items-center justify-between border-b border-white/10 pb-2">
+                        <div className="flex items-center gap-3 font-mono text-xs">
+                          <span className="font-bold text-[#A3FF00]">{task.task_id}</span>
+                          <span className={mutedText}>[{task.category}]</span>
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
-                          <div>
-                            <div className="text-neutral-500 text-[10px] uppercase mb-1">Prompt:</div>
-                            <div className={`p-2.5 rounded-lg border whitespace-pre-wrap ${
-                              isDark ? 'bg-neutral-900 border-neutral-800' : 'bg-neutral-50 border-neutral-200'
-                            }`}>{task.prompt}</div>
-                            <div className="mt-2 text-neutral-500">Expected: <strong className="text-white">{task.expected_answer}</strong></div>
-                          </div>
-                          <div>
-                            <div className="text-neutral-500 text-[10px] uppercase mb-1">Generated Output:</div>
-                            <div className={`p-2.5 rounded-lg border whitespace-pre-wrap ${
-                              isDark ? 'bg-neutral-900 border-neutral-800' : 'bg-neutral-50 border-neutral-200'
-                            }`}>{task.generated_text}</div>
-                            {task.thinking_text && (
-                              <div className="mt-2 text-neutral-400 text-[11px] bg-black/40 p-2 rounded border border-white/5">
-                                🧠 CoT: {task.thinking_text}
-                              </div>
-                            )}
-                          </div>
+                        <span className={`text-[10px] font-mono px-2.5 py-0.5 rounded-full font-bold ${
+                          task.is_correct ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'
+                        }`}>
+                          {task.is_correct ? "PASS" : "FAIL"}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
+                        <div>
+                          <div className={`text-[10px] uppercase mb-1 ${mutedText}`}>Prompt</div>
+                          <div className={`p-2.5 rounded border whitespace-pre-wrap ${subSurfaceCls}`}>{task.prompt}</div>
+                          <div className={`mt-2 ${mutedText}`}>Expected: <strong className={isDark ? 'text-white' : 'text-black'}>{task.expected_answer}</strong></div>
+                        </div>
+                        <div>
+                          <div className={`text-[10px] uppercase mb-1 ${mutedText}`}>Output</div>
+                          <div className={`p-2.5 rounded border whitespace-pre-wrap ${subSurfaceCls}`}>{task.generated_text}</div>
+                          {task.thinking_text && (
+                            <div className={`mt-2 text-[11px] p-2 rounded border ${subSurfaceCls}`}>CoT: {task.thinking_text}</div>
+                          )}
                         </div>
                       </div>
-                    ))}
-                  </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             )}
 
-            {/* VIEW 4: LEADERBOARD & COMPARISON */}
+            {/* VIEW 4: LEADERBOARD */}
             {navView === "leaderboard" && (
               <div className="max-w-7xl mx-auto px-6 py-12">
                 <div className="mb-8">
-                  <div className="text-xs font-mono uppercase text-[#A3FF00] tracking-widest font-bold">Evaluation Metrics</div>
-                  <h1 className="text-4xl sm:text-5xl font-black tracking-tight mb-2">Cross-Model Leaderboard</h1>
-                  <p className={`text-sm ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                    Verified evaluation benchmarks across open-weight models executed deterministically on CPU.
-                  </p>
+                  <div className="text-xs font-mono uppercase tracking-[0.18em] text-[#A3FF00] font-semibold mb-1">Evaluation Metrics</div>
+                  <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-2">Cross-Model Leaderboard</h1>
+                  <p className={`text-sm ${mutedText}`}>Deterministic CPU evaluation benchmarks across approved open-weight models.</p>
                 </div>
 
-                <div className={`rounded-3xl border overflow-hidden ${
-                  isDark ? 'bg-app-surfaceDark border-white/10' : 'bg-white border-[#D4DEC8]'
-                }`}>
-                  <table className="w-full text-left text-xs font-mono">
-                    <thead className={`border-b text-neutral-400 ${
-                      isDark ? 'bg-neutral-900/60 border-white/10' : 'bg-neutral-100 border-[#D4DEC8]'
-                    }`}>
+                <div className={`rounded-lg border overflow-x-auto ${surfaceCls}`}>
+                  <table className="w-full text-left text-xs font-mono min-w-[640px]">
+                    <thead className={`border-b ${isDark ? 'bg-white/5 border-white/10 text-neutral-400' : 'bg-neutral-100 border-[#D4DEC8] text-neutral-600'}`}>
                       <tr>
                         <th className="p-4">Rank & Model</th>
                         <th className="p-4">Developer</th>
@@ -1623,18 +1354,18 @@
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-white/5">
-                      {VERIFIED_MODELS.map((m, idx) => (
+                      {availableModelsList.map((m, idx) => (
                         <tr key={m.id} className="hover:bg-white/5 transition-colors">
-                          <td className="p-4 font-bold flex items-center gap-2">
-                            <span className="text-[#A3FF00]">#{idx + 1}</span>
+                          <td className="p-4 font-bold">
+                            <span className="text-[#A3FF00] mr-2">#{idx + 1}</span>
                             <span>{m.name}</span>
                           </td>
-                          <td className="p-4 text-neutral-400">{m.developer}</td>
+                          <td className={`p-4 ${mutedText}`}>{m.developer}</td>
                           <td className="p-4">{m.parameters}</td>
-                          <td className="p-4 text-right font-extrabold text-[#A3FF00]">{m.accuracy}%</td>
+                          <td className="p-4 text-right font-bold text-[#A3FF00]">{m.accuracy}%</td>
                           <td className="p-4 text-right font-bold">{m.exactMatch}%</td>
-                          <td className="p-4 text-right text-neutral-300">{m.latencyMs}ms</td>
-                          <td className="p-4 text-right text-neutral-400">{m.memoryMb} MB</td>
+                          <td className="p-4 text-right">{m.latencyMs}ms</td>
+                          <td className={`p-4 text-right ${mutedText}`}>{m.memoryMb} MB</td>
                         </tr>
                       ))}
                     </tbody>
@@ -1647,37 +1378,33 @@
             {navView === "model_hub" && (
               <div className="max-w-7xl mx-auto px-6 py-12">
                 <div className="mb-8">
-                  <div className="text-xs font-mono uppercase text-[#A3FF00] tracking-widest font-bold">Catalog</div>
-                  <h1 className="text-4xl sm:text-5xl font-black tracking-tight mb-2">Approved Models Hub</h1>
-                  <p className={`text-sm ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                    Open-weight models verified for low-memory CPU execution with full license and memory specifications.
-                  </p>
+                  <div className="text-xs font-mono uppercase tracking-[0.18em] text-[#A3FF00] font-semibold mb-1">Catalogue</div>
+                  <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-2">Approved Models Hub</h1>
+                  <p className={`text-sm ${mutedText}`}>Verified open-weight models profiled for low-RAM CPU execution.</p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {VERIFIED_MODELS.map(m => (
-                    <div key={m.id} className={`p-6 rounded-3xl border space-y-4 ${
-                      isDark ? 'bg-app-surfaceDark border-white/10' : 'bg-white border-[#D4DEC8]'
-                    }`}>
-                      <div className="flex justify-between items-start">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  {availableModelsList.map(m => (
+                    <div key={m.id} className={`p-6 rounded-lg border space-y-4 ${surfaceCls}`}>
+                      <div className="flex justify-between items-start gap-3">
                         <div>
-                          <h3 className="text-xl font-bold">{m.name}</h3>
-                          <span className="text-xs font-mono text-neutral-400">by {m.developer} • {m.license}</span>
+                          <h2 className="text-lg font-bold">{m.name}</h2>
+                          <span className={`text-xs font-mono ${mutedText}`}>{m.developer} • {m.license}</span>
                         </div>
-                        <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-[#A3FF00] text-black font-bold">{m.runtime}</span>
+                        <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-[#A3FF00] text-black font-bold">{m.runtime}</span>
                       </div>
-                      <p className={`text-xs leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>{m.description}</p>
+                      <p className={`text-xs leading-relaxed ${mutedText}`}>{m.description}</p>
                       <div className="grid grid-cols-3 gap-2 text-xs font-mono text-center">
-                        <div className={`p-2.5 rounded-xl border ${isDark ? 'bg-neutral-900 border-neutral-800' : 'bg-neutral-50 border-neutral-200'}`}>
-                          <span className="text-neutral-500 block text-[10px]">MIN RAM</span>
+                        <div className={`p-2.5 rounded border ${subSurfaceCls}`}>
+                          <span className={`block text-[10px] ${mutedText}`}>MIN RAM</span>
                           <span className="font-bold text-[#A3FF00]">{m.minRamMb} MB</span>
                         </div>
-                        <div className={`p-2.5 rounded-xl border ${isDark ? 'bg-neutral-900 border-neutral-800' : 'bg-neutral-50 border-neutral-200'}`}>
-                          <span className="text-neutral-500 block text-[10px]">REC RAM</span>
+                        <div className={`p-2.5 rounded border ${subSurfaceCls}`}>
+                          <span className={`block text-[10px] ${mutedText}`}>REC RAM</span>
                           <span className="font-bold">{m.recRamMb} MB</span>
                         </div>
-                        <div className={`p-2.5 rounded-xl border ${isDark ? 'bg-neutral-900 border-neutral-800' : 'bg-neutral-50 border-neutral-200'}`}>
-                          <span className="text-neutral-500 block text-[10px]">SIZE</span>
+                        <div className={`p-2.5 rounded border ${subSurfaceCls}`}>
+                          <span className={`block text-[10px] ${mutedText}`}>SIZE</span>
                           <span className="font-bold">{m.downloadSize}</span>
                         </div>
                       </div>
@@ -1691,27 +1418,27 @@
             {navView === "dataset_explorer" && (
               <div className="max-w-7xl mx-auto px-6 py-12">
                 <div className="mb-8">
-                  <div className="text-xs font-mono uppercase text-[#A3FF00] tracking-widest font-bold">Suite</div>
-                  <h1 className="text-4xl sm:text-5xl font-black tracking-tight mb-2">basic_v1.jsonl Dataset Explorer</h1>
-                  <p className={`text-sm ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                    Inspect the deterministic evaluation items spanning multiple-choice, arithmetic reasoning, and instruction following.
+                  <div className="text-xs font-mono uppercase tracking-[0.18em] text-[#A3FF00] font-semibold mb-1">Benchmark Suite</div>
+                  <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-2">basic_v1.jsonl Explorer</h1>
+                  <p className={`text-sm ${mutedText}`}>
+                    Sample items spanning multiple-choice, arithmetic reasoning, exact match, and JSON instruction compliance.
                   </p>
                 </div>
 
-                <div className="space-y-4">
-                  {DATASET_ITEMS.map((item, i) => (
-                    <div key={item.task_id} className={`p-5 rounded-2xl border space-y-2 ${
-                      isDark ? 'bg-app-surfaceDark border-white/10' : 'bg-white border-[#D4DEC8]'
-                    }`}>
-                      <div className="flex items-center justify-between border-b border-white/10 pb-2">
+                <div className="space-y-3">
+                  {DATASET_ITEMS.map((item) => (
+                    <div key={item.task_id} className={`p-5 rounded-lg border space-y-2 ${surfaceCls}`}>
+                      <div className="flex items-center justify-between border-b border-white/10 pb-2 font-mono text-xs">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-bold text-[#A3FF00]">{item.task_id}</span>
-                          <span className="text-xs text-neutral-400 font-mono">[{item.category}]</span>
+                          <span className="font-bold text-[#A3FF00]">{item.task_id}</span>
+                          <span className={mutedText}>[{item.category}]</span>
                         </div>
-                        <span className="text-xs font-mono text-neutral-500">Method: {item.scoring_method}</span>
+                        <span className={mutedText}>{item.scoring_method}</span>
                       </div>
-                      <div className="text-xs font-mono whitespace-pre-wrap">{item.prompt}</div>
-                      <div className="text-xs font-mono text-[#A3FF00] pt-1">Expected: {item.expected_answer}</div>
+                      <pre className={`p-3 rounded border font-mono text-xs whitespace-pre-wrap ${subSurfaceCls}`}>{item.prompt}</pre>
+                      <div className={`text-xs font-mono ${mutedText}`}>
+                        Expected: <strong className="text-[#A3FF00]">{item.expected_answer}</strong>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -1720,80 +1447,50 @@
 
           </main>
 
-          {/* ==================================================================
-              FOOTER
-              ================================================================== */}
-          <footer className={`border-t py-14 transition-colors ${
-            isDark ? 'bg-black border-white/10 text-neutral-400' : 'bg-white border-[#D4DEC8] text-neutral-600'
-          }`}>
-            <div className="max-w-7xl mx-auto px-6">
-              <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 mb-10">
-                <div className="space-y-2">
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-[#A3FF00] flex items-center justify-center text-black font-black text-lg shadow-[0_0_12px_rgba(163,255,0,0.4)]">
-                      ⚡
-                    </div>
-                    <div>
-                      <div className="font-black text-xl tracking-tight text-[#A3FF00]">TINYBENCH</div>
-                      <div className="text-xs font-mono text-neutral-500">Open-Weight CPU Benchmarking</div>
-                    </div>
-                  </div>
-                  <p className="text-xs max-w-sm">
-                    Reproducible local language model benchmarking engineered for commodity hardware and edge deployments.
-                  </p>
-                </div>
-
-                {/* Laptop Backend & Tunnel Hub Button */}
-                <div className="flex flex-wrap items-center gap-4 text-xs font-mono">
-                  <button 
-                    onClick={() => setShowBackendModal(true)}
-                    className="px-4 py-2 rounded-xl bg-[#A3FF00] text-black font-extrabold flex items-center gap-1.5 shadow-sm hover:scale-105 transition-transform"
-                  >
-                    <span>⚡ Connect Laptop Backend</span>
-                    <span>↗</span>
-                  </button>
-
-                  <a 
-                    href="https://github.com/shettyadithyar76-prog/tinybench" 
-                    target="_blank" 
-                    rel="noreferrer"
-                    className={`px-4 py-2 rounded-xl border transition-colors ${
-                      isDark ? 'border-white/15 text-white hover:border-[#A3FF00]' : 'border-neutral-300 text-black hover:border-black'
-                    }`}
-                  >
-                    GitHub Repository
-                  </a>
+          {/* FOOTER */}
+          <footer className={`border-t py-10 ${isDark ? 'bg-[#0B0D0B] border-white/10 text-neutral-400' : 'bg-white border-[#D4DEC8] text-neutral-600'}`}>
+            <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+              <div className="flex items-center gap-3">
+                <div className="w-7 h-7 rounded-md bg-[#A3FF00] flex items-center justify-center text-black font-black text-sm">⚡</div>
+                <div className="text-xs font-mono">
+                  <span className="font-bold text-[#A3FF00]">TINYBENCH</span> • Apache-2.0 Open-Weight CPU Benchmarking
                 </div>
               </div>
 
-              <div className="pt-8 border-t border-white/5 flex flex-col sm:flex-row justify-between text-xs font-mono text-neutral-500 gap-2">
-                <div>&copy; 2026 TinyBench. Inspired by ZEN Agency on 21st.dev.</div>
-                <div>Production Build &bull; Active Theme: {isDark ? "Dark Slate" : "Light Porcelain"}</div>
+              <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
+                <button
+                  onClick={() => setShowBackendModal(true)}
+                  className="px-3.5 py-2 rounded-md bg-[#A3FF00] text-black font-bold min-h-[38px]"
+                >
+                  Connect Laptop Backend →
+                </button>
+                <a
+                  href="https://github.com/shettyadithyar76-prog/tinybench"
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`px-3.5 py-2 rounded-md border min-h-[38px] flex items-center ${
+                    isDark ? 'border-white/15 text-white hover:border-[#A3FF00]' : 'border-[#D4DEC8] text-black hover:border-black'
+                  }`}
+                >
+                  GitHub
+                </a>
               </div>
             </div>
           </footer>
 
-          {/* ==================================================================
-              LAPTOP BACKEND & CLOUDFLARE TUNNEL MODAL
-              ================================================================== */}
+          {/* LAPTOP BACKEND MODAL */}
           {showBackendModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-              <div className={`w-full max-w-xl rounded-3xl border p-6 sm:p-8 space-y-6 ${
-                isDark ? 'bg-neutral-950 border-white/15 text-white' : 'bg-white border-[#D4DEC8] text-black'
-              }`}>
-                <div className="flex items-center justify-between pb-4 border-b border-white/10">
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-[#A3FF00] flex items-center justify-center text-black font-black text-lg">
-                      ⚡
-                    </div>
-                    <div>
-                      <h3 className="text-xl font-black">Laptop Backend & Tunnel Hub</h3>
-                      <p className="text-xs font-mono text-neutral-400">Direct Local CPU Execution</p>
-                    </div>
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+              <div className={`w-full max-w-xl rounded-lg border p-6 space-y-5 ${surfaceCls}`}>
+                <div className="flex items-center justify-between pb-3 border-b border-white/10">
+                  <div>
+                    <h3 className="text-lg font-extrabold">Laptop Backend & Tunnel Hub</h3>
+                    <p className={`text-xs font-mono ${mutedText}`}>Direct Local CPU Execution via Cloudflare Tunnel</p>
                   </div>
-                  <button 
+                  <button
                     onClick={() => setShowBackendModal(false)}
-                    className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm font-bold"
+                    aria-label="Close modal"
+                    className="w-9 h-9 rounded-md border border-white/15 hover:border-[#A3FF00] flex items-center justify-center text-xs font-bold"
                   >
                     ✕
                   </button>
@@ -1801,87 +1498,57 @@
 
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-xs font-mono uppercase font-bold text-neutral-400 mb-2">
-                      Cloudflare Tunnel URL or Local URL
+                    <label className={`block text-xs font-mono uppercase mb-1.5 ${mutedText}`}>
+                      Tunnel or Local Server URL
                     </label>
                     <div className="flex gap-2">
-                      <input 
-                        type="text" 
+                      <input
+                        type="text"
                         value={backendUrl}
                         onChange={e => setBackendUrl(e.target.value)}
                         placeholder="https://your-tunnel.trycloudflare.com or http://127.0.0.1:8000"
-                        className={`flex-1 px-4 py-3 text-xs font-mono rounded-xl border outline-none ${
-                          isDark ? 'bg-black border-neutral-800 text-white' : 'bg-neutral-50 border-neutral-300 text-black'
-                        }`}
+                        className={`flex-1 px-3.5 py-2.5 text-xs font-mono rounded-md border outline-none focus:border-[#A3FF00] ${subSurfaceCls}`}
                       />
                       <button
                         onClick={() => connectBackend(backendUrl)}
-                        className="px-5 py-3 rounded-xl bg-[#A3FF00] hover:bg-[#B5FF26] text-black font-bold text-xs uppercase"
+                        className="px-4 py-2.5 rounded-md bg-[#A3FF00] hover:bg-[#B5FF26] text-black font-bold text-xs min-h-[40px]"
                       >
                         {backendStatus === "connecting" ? "Checking..." : "Connect"}
                       </button>
                     </div>
-                    <p className="text-[11px] font-mono text-neutral-400 mt-2">
-                      💡 Run <code className="text-[#A3FF00] bg-black/40 px-1 py-0.5 rounded">python scripts/serve.py</code> or double-click <code className="text-[#A3FF00] bg-black/40 px-1 py-0.5 rounded">start_backend.bat</code> on your laptop. Copy the generated <code className="text-[#A3FF00]">https://*.trycloudflare.com</code> link here.
+                    <p className={`text-[11px] font-mono mt-2 ${mutedText}`}>
+                      Run <code className="text-[#A3FF00]">python scripts/serve.py</code> or <code className="text-[#A3FF00]">start_backend.bat</code> locally, then paste the <code className="text-[#A3FF00]">trycloudflare.com</code> URL above.
                     </p>
                   </div>
 
-                  {/* Backend Telemetry Card */}
-                  {backendInfo?.system ? (
-                    <div className={`p-4 rounded-2xl border space-y-3 ${
-                      isDark ? 'bg-neutral-900/80 border-white/10' : 'bg-[#F2F7EE] border-[#D4DEC8]'
-                    }`}>
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-mono uppercase font-bold text-emerald-400">● Connected Hardware</span>
-                        <span className="text-xs font-mono text-neutral-400">{backendInfo.system.os_version}</span>
+                  {backendInfo?.system && (
+                    <div className={`p-4 rounded-md border space-y-3 ${subSurfaceCls}`}>
+                      <div className="flex items-center justify-between text-xs font-mono">
+                        <span className="text-emerald-400 font-bold">● Hardware Connected</span>
+                        <span className={mutedText}>{backendInfo.system.os_version}</span>
                       </div>
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs font-mono">
-                        <div className="p-2 rounded-lg bg-black/40 border border-white/5">
-                          <span className="text-neutral-500 block text-[10px]">CPU</span>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-mono">
+                        <div className={`p-2 rounded border ${surfaceCls}`}>
+                          <span className={`block text-[10px] ${mutedText}`}>CPU</span>
                           <span className="font-bold truncate block">{backendInfo.system.cpu_name}</span>
                         </div>
-                        <div className="p-2 rounded-lg bg-black/40 border border-white/5">
-                          <span className="text-neutral-500 block text-[10px]">CORES</span>
+                        <div className={`p-2 rounded border ${surfaceCls}`}>
+                          <span className={`block text-[10px] ${mutedText}`}>CORES</span>
                           <span className="font-bold text-[#A3FF00]">{backendInfo.system.cpu_count_logical} Logical</span>
                         </div>
-                        <div className="p-2 rounded-lg bg-black/40 border border-white/5">
-                          <span className="text-neutral-500 block text-[10px]">TOTAL RAM</span>
+                        <div className={`p-2 rounded border ${surfaceCls}`}>
+                          <span className={`block text-[10px] ${mutedText}`}>RAM</span>
                           <span className="font-bold text-[#A3FF00]">{backendInfo.system.total_ram_gb} GB</span>
-                        </div>
-                        <div className="p-2 rounded-lg bg-black/40 border border-white/5">
-                          <span className="text-neutral-500 block text-[10px]">AVAIL RAM</span>
-                          <span className="font-bold">{backendInfo.system.available_ram_gb} GB</span>
-                        </div>
-                        <div className="p-2 rounded-lg bg-black/40 border border-white/5">
-                          <span className="text-neutral-500 block text-[10px]">OLLAMA</span>
-                          <span className={`font-bold ${backendInfo.ollama?.available ? 'text-emerald-400' : 'text-neutral-500'}`}>
-                            {backendInfo.ollama?.available ? `v${backendInfo.ollama.version}` : 'Not Running'}
-                          </span>
-                        </div>
-                        <div className="p-2 rounded-lg bg-black/40 border border-white/5">
-                          <span className="text-neutral-500 block text-[10px]">STATUS</span>
-                          <span className="font-bold text-emerald-400">Ready</span>
                         </div>
                       </div>
                     </div>
-                  ) : (
-                    <div className="p-4 rounded-2xl border border-dashed border-white/10 text-center py-6">
-                      <p className="text-xs font-mono text-neutral-400">
-                        {backendStatus === "error" 
-                          ? "❌ Could not reach backend server at that URL. Ensure 'python scripts/serve.py' is running on your laptop."
-                          : "No laptop backend connected yet. Benchmarks will run in browser demo mode until connected."}
-                      </p>
+                  )}
+
+                  {backendStatus === "error" && (
+                    <div className="p-3 rounded-md bg-rose-500/10 border border-rose-500/30 text-xs font-mono text-rose-400">
+                      Could not reach {backendUrl}. Make sure <code className="underline">python scripts/serve.py</code> is running and the URL has no trailing slash issues.
                     </div>
                   )}
-                </div>
-
-                <div className="flex justify-end gap-3 pt-4 border-t border-white/10">
-                  <button
-                    onClick={() => setShowBackendModal(false)}
-                    className="px-6 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-mono font-bold"
-                  >
-                    Close
-                  </button>
                 </div>
               </div>
             </div>
@@ -1891,7 +1558,8 @@
       );
     }
 
-    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
   </script>
 </body>
 </html>
