@@ -29,10 +29,10 @@
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-  <!-- Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <!-- Fonts: IBM Plex Sans, IBM Plex Mono, and Host Grotesk -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -43,22 +43,23 @@
         extend: {
           colors: {
             lime: {
-              accent: '#A3FF00',
-              glow: '#B5FF26',
-              deep: '#68A800',
+              accent: '#15803d',
+              glow: '#ffc56b',
+              deep: '#15803d',
             },
             app: {
-              canvasDark: '#0B0D0B',
-              surfaceDark: '#121612',
-              elevatedDark: '#181D18',
-              canvasLight: '#F7F9F6',
-              surfaceLight: '#FFFFFF',
-              elevatedLight: '#EEF2EC',
+              canvasDark: '#081426',
+              surfaceDark: '#0e1a2d',
+              elevatedDark: '#132238',
+              canvasLight: '#fff4cc',
+              surfaceLight: '#f6ebc4',
+              elevatedLight: '#efe3b8',
             }
           },
           fontFamily: {
-            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+            sans: ['"Host Grotesk"', '"IBM Plex Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            display: ['"IBM Plex Sans"', '"Host Grotesk"', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
           }
         }
       }
@@ -81,9 +82,30 @@
       padding: 0;
       line-height: 1.6;
     }
+    html.light body {
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      background-color: #fff4cc;
+      color: #000000;
+    }
+    html.light h1, html.light h2, html.light h3, html.light h4, html.light .font-display {
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-weight: 500;
+    }
+    html.dark body {
+      font-family: 'Host Grotesk', sans-serif;
+      background-color: var(--tb-dark-ground, #081426);
+      color: #fbf9fa;
+    }
+    html.dark h1, html.dark h2, html.dark h3, html.dark h4, html.dark .font-display {
+      font-family: 'Host Grotesk', sans-serif;
+      font-weight: 500;
+    }
     *:focus-visible {
-      outline: 2px solid #A3FF00;
+      outline: 2px solid #ffc56b;
       outline-offset: 2px;
+    }
+    html.light *:focus-visible {
+      outline-color: #15803d;
     }
     button, [role="button"] {
       white-space: nowrap;
@@ -108,14 +130,20 @@
       isolation: isolate;
     }
     .tb-shadow-tinted {
-      box-shadow: 0 12px 32px -8px rgba(11, 13, 11, 0.45), 0 4px 12px -4px rgba(104, 168, 0, 0.12);
+      box-shadow: 0 12px 32px -8px rgba(8, 20, 38, 0.55), 0 4px 16px -4px rgba(255, 197, 107, 0.14);
     }
-    ::selection { background-color: #A3FF00; color: #0B0D0B; }
+    html.light .tb-shadow-tinted {
+      box-shadow: 0 12px 32px -8px rgba(21, 128, 61, 0.16), 0 4px 12px -4px rgba(20, 19, 20, 0.08);
+    }
+    ::selection { background-color: #ffc56b; color: #040404; }
+    html.light ::selection { background-color: #15803d; color: #fcfcfd; }
     ::-webkit-scrollbar { width: 8px; height: 8px; }
-    html.dark ::-webkit-scrollbar-track { background: #0B0D0B; }
-    html.light ::-webkit-scrollbar-track { background: #EEF2EC; }
-    ::-webkit-scrollbar-thumb { background: #3A423A; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #A3FF00; }
+    html.dark ::-webkit-scrollbar-track { background: #081426; }
+    html.light ::-webkit-scrollbar-track { background: #f6ebc4; }
+    ::-webkit-scrollbar-thumb { background: #1d2b3e; border-radius: 9999px; }
+    html.light ::-webkit-scrollbar-thumb { background: #e0d5ae; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #ffc56b; }
+    html.light ::-webkit-scrollbar-thumb:hover { background: #15803d; }
 
     #scroll-progress-line {
       position: fixed;
@@ -123,26 +151,29 @@
       left: 0;
       width: 100%;
       height: 2px;
-      background: #A3FF00;
+      background: #ffc56b;
       z-index: 100;
       transform-origin: left;
       transform: scaleX(0);
       will-change: transform;
       transition: transform 0.08s ease-out;
     }
+    html.light #scroll-progress-line {
+      background: #15803d;
+    }
 
     .tb-grid-dark {
-      background-color: #0B0D0B;
+      background-color: var(--tb-dark-ground, #081426);
       background-image:
-        linear-gradient(to right, rgba(163, 255, 0, 0.025) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(163, 255, 0, 0.025) 1px, transparent 1px);
+        linear-gradient(to right, rgba(255, 197, 107, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 197, 107, 0.03) 1px, transparent 1px);
       background-size: 120px 120px;
     }
     .tb-grid-light {
-      background-color: #F7F9F6;
+      background-color: #fff4cc;
       background-image:
-        linear-gradient(to right, rgba(18, 22, 18, 0.035) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(18, 22, 18, 0.035) 1px, transparent 1px);
+        linear-gradient(to right, rgba(21, 128, 61, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(21, 128, 61, 0.04) 1px, transparent 1px);
       background-size: 120px 120px;
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -380,6 +411,11 @@
           const ratio = total > 0 ? Math.min(1, Math.max(0, window.scrollY / total)) : 0;
           const el = document.getElementById("scroll-progress-line");
           if (el) el.style.transform = `scaleX(${ratio})`;
+          // Dark mode scroll-driven ground interpolation (#081426 -> #0e1a2d)
+          const r = Math.round(8 + (14 - 8) * ratio);
+          const g = Math.round(20 + (26 - 20) * ratio);
+          const b = Math.round(38 + (45 - 38) * ratio);
+          document.documentElement.style.setProperty("--tb-dark-ground", `rgb(${r}, ${g}, ${b})`);
         };
         window.addEventListener("scroll", handleScroll, { passive: true });
         return () => window.removeEventListener("scroll", handleScroll);
