@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0B0D0B">
+  <meta name="author" content="TinyBench">
+  <meta name="robots" content="index, follow">
   <meta name="page-type" content="software">
   <meta name="site-kind" content="software">
   <title>TinyBench — Local Open-Weight LLM Benchmarking Platform</title>
@@ -68,12 +71,44 @@
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
   <style>
+    html, body {
+      overflow-x: clip;
+      max-width: 100%;
+    }
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
       margin: 0;
       padding: 0;
-      overflow-x: hidden;
       line-height: 1.6;
+    }
+    *:focus-visible {
+      outline: 2px solid #A3FF00;
+      outline-offset: 2px;
+    }
+    button, [role="button"] {
+      white-space: nowrap;
+    }
+    code, pre, kbd, samp, .font-mono {
+      font-variant-numeric: tabular-nums slashed-zero;
+    }
+    .tb-highlight, mark {
+      background-color: rgba(163, 255, 0, 0.18);
+      color: inherit;
+      padding-inline: 0.35em;
+      margin-inline: -0.15em;
+      border-radius: 0.25rem;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+    blockquote, .tb-quote {
+      hanging-punctuation: first last;
+      text-indent: -0.45em;
+    }
+    .tb-fade-group {
+      isolation: isolate;
+    }
+    .tb-shadow-tinted {
+      box-shadow: 0 12px 32px -8px rgba(11, 13, 11, 0.45), 0 4px 12px -4px rgba(104, 168, 0, 0.12);
     }
     ::selection { background-color: #A3FF00; color: #0B0D0B; }
     ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -86,25 +121,29 @@
       position: fixed;
       top: 0;
       left: 0;
+      width: 100%;
       height: 2px;
       background: #A3FF00;
       z-index: 100;
-      transition: width 0.08s ease-out;
+      transform-origin: left;
+      transform: scaleX(0);
+      will-change: transform;
+      transition: transform 0.08s ease-out;
     }
 
     .tb-grid-dark {
       background-color: #0B0D0B;
       background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-      background-size: 40px 40px;
+        linear-gradient(to right, rgba(163, 255, 0, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(163, 255, 0, 0.025) 1px, transparent 1px);
+      background-size: 120px 120px;
     }
     .tb-grid-light {
       background-color: #F7F9F6;
       background-image:
-        linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
-      background-size: 40px 40px;
+        linear-gradient(to right, rgba(18, 22, 18, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(18, 22, 18, 0.035) 1px, transparent 1px);
+      background-size: 120px 120px;
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -112,7 +151,7 @@
 </head>
 <body class="antialiased">
 
-  <div id="scroll-progress-line" style="width: 0%;"></div>
+  <div id="scroll-progress-line"></div>
   <div id="root"></div>
 
   <script type="text/babel">
@@ -192,22 +231,22 @@
         description: "Lightweight on-device architecture built for deterministic assistant and QA workloads."
       },
       {
-        id: "mock",
-        name: "TinyBench Mock Simulator",
-        badge: "CI Sandbox",
-        developer: "TinyBench Core",
-        parameters: "0M (Simulated)",
-        quantization: "Deterministic",
-        accuracy: 100.0,
-        exactMatch: 100.0,
-        latencyMs: 14,
-        memoryMb: 12,
-        runtime: "Deterministic CPU",
-        license: "Apache-2.0",
-        downloadSize: "0 MB",
-        minRamMb: 50,
-        recRamMb: 100,
-        description: "Zero-download deterministic simulator for CI pipelines, unit tests, and instant UI verification."
+        id: "gemma2:2b",
+        name: "Gemma 2 2B",
+        badge: "Fast GGUF",
+        developer: "Google DeepMind",
+        parameters: "2.6B Instruct",
+        quantization: "4-bit (q4_K_M)",
+        accuracy: 90.5,
+        exactMatch: 87.2,
+        latencyMs: 145,
+        memoryMb: 1750,
+        runtime: "CPU (Ollama)",
+        license: "Gemma Terms",
+        downloadSize: "1.6 GB",
+        minRamMb: 1800,
+        recRamMb: 2500,
+        description: "Low-latency 2.6B Gemma 2 model quantized to 4-bit GGUF for fast deterministic CPU evaluation."
       }
     ];
 
@@ -271,6 +310,8 @@
       const [runs, setRuns] = useState(SEED_RUNS);
       const [activeRunId, setActiveRunId] = useState(SEED_RUNS[0].run_id);
       const [selectedModel, setSelectedModel] = useState(VERIFIED_MODELS[0]);
+      const [datasetItems, setDatasetItems] = useState(DATASET_ITEMS);
+      const [datasetCategoryFilter, setDatasetCategoryFilter] = useState("all");
 
       const [isBenchmarking, setIsBenchmarking] = useState(false);
       const [execProgress, setExecProgress] = useState(0);
@@ -293,6 +334,7 @@
       const [showBackendModal, setShowBackendModal] = useState(false);
       const [remoteModels, setRemoteModels] = useState([]);
       const [copiedCmd, setCopiedCmd] = useState(false);
+      const [hfToken, setHfToken] = useState("");
 
       const [contactForm, setContactForm] = useState({ name: '', email: '', message: '' });
       const [formSent, setFormSent] = useState(false);
@@ -335,9 +377,9 @@
       useEffect(() => {
         const handleScroll = () => {
           const total = document.documentElement.scrollHeight - window.innerHeight;
-          const pct = total > 0 ? (window.scrollY / total) * 100 : 0;
+          const ratio = total > 0 ? Math.min(1, Math.max(0, window.scrollY / total)) : 0;
           const el = document.getElementById("scroll-progress-line");
-          if (el) el.style.width = `${pct}%`;
+          if (el) el.style.transform = `scaleX(${ratio})`;
         };
         window.addEventListener("scroll", handleScroll, { passive: true });
         return () => window.removeEventListener("scroll", handleScroll);
@@ -466,6 +508,14 @@
               }
             }
           } catch (_) {}
+
+          try {
+            const dRes = await fetch(`${cleanUrl}/api/dataset`);
+            if (dRes.ok) {
+              const dData = await dRes.json();
+              if (Array.isArray(dData.tasks) && dData.tasks.length > 0) setDatasetItems(dData.tasks);
+            }
+          } catch (_) {}
         } catch (err) {
           console.error("Backend connection error:", err);
           setBackendStatus("error");
@@ -474,6 +524,12 @@
       };
 
       useEffect(() => {
+        fetch("./data/basic_v1.json")
+          .then(res => (res.ok ? res.json() : null))
+          .then(data => {
+            if (Array.isArray(data) && data.length > 0) setDatasetItems(data);
+          })
+          .catch(() => {});
         if (backendUrl) connectBackend(backendUrl);
       }, []);
 
@@ -497,8 +553,14 @@
         setExecLogs([]);
         setExecPhaseMessage(`Starting ${targetModel.name}...`);
 
-        if (backendStatus === "connected") {
-          try {
+        if (backendStatus !== "connected") {
+          setIsBenchmarking(false);
+          setExecPhaseMessage("Connect your laptop backend (start_backend.bat) to run real benchmarks.");
+          setShowBackendModal(true);
+          return;
+        }
+
+        try {
             const cleanUrl = backendUrl.trim().replace(/\/+$/, "");
             const startRes = await fetch(`${cleanUrl}/api/benchmark/start`, {
               method: "POST",
@@ -508,7 +570,8 @@
                 limit: targetLimit,
                 temperature: benchmarkTemp,
                 max_tokens: benchmarkMaxTokens,
-                seed: 42
+                seed: 42,
+                hf_token: hfToken.trim() || undefined
               })
             });
 
@@ -590,68 +653,32 @@
             return;
           } catch (backendErr) {
             console.error("Laptop backend dispatch failed:", backendErr);
-            alert(`Could not start on laptop backend: ${backendErr.message}. Running in-browser test instead.`);
-          }
-        }
-
-        // In-browser simulated fallback
-        let idx = 0;
-        const total = DATASET_ITEMS.length;
-        const generatedResults = [];
-        const interval = setInterval(() => {
-          if (idx >= total) {
-            clearInterval(interval);
             setIsBenchmarking(false);
-            setExecProgress(100);
-            const correctCount = generatedResults.filter(t => t.is_correct).length;
-            const finalAcc = Number(((correctCount / total) * 100).toFixed(1));
-            const newRun = {
-              run_id: `run_${Date.now().toString(36)}`,
-              timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19) + ' UTC',
-              model_name: targetModel.name,
-              dataset_name: "basic_v1.jsonl",
-              total_examples: total,
-              accuracy: finalAcc,
-              exact_match_rate: Number((finalAcc * 0.95).toFixed(1)),
-              median_latency: 0.165,
-              mean_latency: 0.174,
-              peak_memory_mb: targetModel.memoryMb || 420,
-              is_demo: targetModel.id === "mock",
-              task_results: generatedResults
-            };
-            setRuns(prev => [newRun, ...prev]);
-            setActiveRunId(newRun.run_id);
-            return;
+            setExecPhaseMessage(backendErr.message);
+            alert(`Could not start benchmark: ${backendErr.message}`);
           }
-          const item = DATASET_ITEMS[idx];
-          const isCorrect = Math.random() > 0.10;
-          const lat = Number((Math.random() * 0.08 + 0.12).toFixed(3));
-          const resultObj = {
-            task_id: item.task_id,
-            category: item.category,
-            is_correct: isCorrect,
-            latency_seconds: lat,
-            prompt: item.prompt,
-            expected_answer: item.expected_answer,
-            generated_text: isCorrect ? item.expected_answer : "Output variance",
-            thinking_text: `Deterministic step for ${item.task_id}.`
-          };
-          generatedResults.push(resultObj);
-          setExecLogs(prev => [...prev, resultObj]);
-          idx++;
-          setExecProgress(Math.round((idx / total) * 100));
-        }, 420);
       };
 
       const surfaceCls = isDark
         ? 'bg-app-surfaceDark border-white/10 text-white'
-        : 'bg-app-surfaceLight border-[#D4DEC8] text-slate-900';
+        : 'bg-app-surfaceLight border-[#D4DEC8] text-[#121612]';
 
       const subSurfaceCls = isDark
         ? 'bg-[#0E110E] border-white/10 text-neutral-200'
-        : 'bg-[#F1F5EE] border-[#D4DEC8] text-slate-800';
+        : 'bg-[#F1F5EE] border-[#D4DEC8] text-[#181D18]';
 
       const mutedText = isDark ? 'text-neutral-400' : 'text-neutral-600';
+      const accentText = isDark ? 'text-[#A3FF00]' : 'text-[#3F7800]';
+      const borderCls = isDark ? 'border-white/10' : 'border-[#D4DEC8]';
+
+      const cancelBenchmark = async () => {
+        if (backendStatus !== "connected") return;
+        try {
+          const cleanUrl = backendUrl.trim().replace(/\/+$/, "");
+          await fetch(`${cleanUrl}/api/benchmark/cancel`, { method: "POST" });
+          setExecPhaseMessage("Cancelling benchmark...");
+        } catch (_) {}
+      };
 
       const navItems = [
         { id: "landing", label: "Overview" },
@@ -663,8 +690,8 @@
       ];
 
       return (
-        <div className={`min-h-screen flex flex-col transition-colors duration-200 ${
-          isDark ? 'tb-grid-dark text-neutral-100' : 'tb-grid-light text-slate-900'
+        <div className={`min-h-[100svh] flex flex-col transition-colors duration-200 ${
+          isDark ? 'tb-grid-dark text-neutral-100' : 'tb-grid-light text-[#121612]'
         }`}>
 
           {/* TOP NAVIGATION BAR */}
@@ -719,12 +746,12 @@
                     backendStatus === "connected"
                       ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/20"
                       : backendStatus === "connecting"
-                      ? "bg-amber-500/10 border-amber-500/40 text-amber-400"
+                      ? "bg-red-500/10 border-red-500/40 text-red-400"
                       : "bg-[#A3FF00] border-[#A3FF00] text-black font-bold hover:bg-[#B5FF26]"
                   }`}
                 >
                   <span className={`w-2 h-2 rounded-full flex-shrink-0 ${
-                    backendStatus === "connected" ? "bg-emerald-400 animate-pulse" : (backendStatus === "connecting" ? "bg-amber-400 animate-ping" : "bg-black")
+                    backendStatus === "connected" ? "bg-emerald-400 animate-pulse" : (backendStatus === "connecting" ? "bg-red-400 animate-ping" : "bg-black")
                   }`} />
                   <span>{backendStatus === "connected" ? "Online" : "Connect"}<span className="hidden sm:inline">{backendStatus === "connected" ? "" : " Laptop"}</span></span>
                 </button>
@@ -779,57 +806,98 @@
                   </div>
 
                   <div className="max-w-7xl mx-auto px-6 py-20 w-full relative z-10">
-                    <div className="max-w-2xl space-y-6">
-                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#A3FF00]/35 bg-[#A3FF00]/10 text-[#A3FF00] font-mono text-xs">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#A3FF00] animate-pulse" />
-                        <span>35 deterministic tasks • 0.0 greedy decoding • CPU-only</span>
-                      </div>
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                      <div className="lg:col-span-7 max-w-2xl space-y-6">
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#A3FF00]/35 bg-[#A3FF00]/10 text-[#A3FF00] font-mono text-xs">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#A3FF00] animate-pulse" />
+                          <span>{datasetItems.length} deterministic tasks • 0.0 greedy decoding • CPU-only</span>
+                        </div>
 
-                      <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.08] text-white">
-                        Deterministic LLM benchmarks for ordinary CPUs.
-                      </h1>
+                        <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.08] text-white">
+                          Deterministic LLM benchmarks for ordinary CPUs.
+                        </h1>
 
-                      <p className="text-base sm:text-lg text-neutral-300 leading-relaxed max-w-xl">
-                        Evaluate open-weight models locally without GPUs or paid APIs. Measure exact-match accuracy, instruction compliance, cold-start latency, and peak RAM directly from your laptop.
-                      </p>
+                        <p className="text-base sm:text-lg text-neutral-300 leading-relaxed max-w-xl">
+                          Evaluate open-weight models locally without GPUs or paid APIs. Measure exact-match accuracy, instruction compliance, cold-start latency, and peak RAM directly from your laptop.
+                        </p>
 
-                      {/* Primary Hero Actions (max 2) */}
-                      <div className="flex flex-wrap items-center gap-3 pt-2">
-                        <button
-                          onClick={() => {
-                            const gemma = availableModelsList[0];
-                            setSelectedModel(gemma);
-                            setBenchmarkScope(5);
-                            setNavView("run_benchmark");
-                            executeBenchmark(gemma, 5);
-                          }}
-                          className="px-5 py-3 rounded-md bg-[#A3FF00] hover:bg-[#B5FF26] text-black font-bold text-sm transition-transform hover:-translate-y-0.5 active:translate-y-0 min-h-[44px]"
-                        >
-                          Run CPU Benchmark →
-                        </button>
-                        <button
-                          onClick={() => setShowBackendModal(true)}
-                          className="px-5 py-3 rounded-md border border-white/20 hover:border-[#A3FF00] text-white font-semibold text-sm transition-colors min-h-[44px]"
-                        >
-                          {backendStatus === "connected" ? "Inspect Laptop Node" : "Connect Laptop Tunnel"}
-                        </button>
-                      </div>
-
-                      {/* Terminal Quickstart Snippet */}
-                      <div className="pt-2">
-                        <div className="inline-flex items-center gap-3 px-4 py-2.5 rounded-md bg-[#121612]/90 border border-white/10 font-mono text-xs text-neutral-300">
-                          <span className="text-[#A3FF00]">$</span>
-                          <code>python scripts/serve.py</code>
+                        {/* Primary Hero Actions (max 2) */}
+                        <div className="flex flex-wrap items-center gap-3 pt-2">
                           <button
                             onClick={() => {
-                              navigator.clipboard?.writeText("python scripts/serve.py");
-                              setCopiedCmd(true);
-                              setTimeout(() => setCopiedCmd(false), 1800);
+                              const gemma = availableModelsList[0];
+                              setSelectedModel(gemma);
+                              setBenchmarkScope(5);
+                              setNavView("run_benchmark");
+                              executeBenchmark(gemma, 5);
                             }}
-                            className="ml-2 text-[11px] px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-white transition-colors"
+                            className="px-5 py-3 rounded-md bg-[#A3FF00] hover:bg-[#B5FF26] text-black font-bold text-sm transition-transform hover:-translate-y-0.5 active:translate-y-0 min-h-[44px]"
                           >
-                            {copiedCmd ? "Copied" : "Copy"}
+                            Run CPU Benchmark →
                           </button>
+                          <button
+                            onClick={() => setShowBackendModal(true)}
+                            className="px-5 py-3 rounded-md border border-white/20 hover:border-[#A3FF00] text-white font-semibold text-sm transition-colors min-h-[44px]"
+                          >
+                            {backendStatus === "connected" ? "Inspect Laptop Node" : "Connect Laptop Tunnel"}
+                          </button>
+                        </div>
+
+                        {/* Terminal Quickstart Snippet */}
+                        <div className="pt-2">
+                          <div className="inline-flex items-center gap-3 px-4 py-2.5 rounded-md bg-[#121612]/90 border border-white/10 font-mono text-xs text-neutral-300">
+                            <span className="text-[#A3FF00]">$</span>
+                            <code>python scripts/serve.py</code>
+                            <button
+                              onClick={() => {
+                                navigator.clipboard?.writeText("python scripts/serve.py");
+                                setCopiedCmd(true);
+                                setTimeout(() => setCopiedCmd(false), 1800);
+                              }}
+                              className="ml-2 text-[11px] px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-white transition-colors"
+                            >
+                              {copiedCmd ? "Copied" : "Copy"}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* VoltAgent-style Hero Terminal Telemetry Mockup */}
+                      <div className="hidden lg:block lg:col-span-5">
+                        <div className="rounded-lg border border-white/15 bg-[#0B0D0B]/85 backdrop-blur-md shadow-2xl overflow-hidden font-mono text-xs">
+                          <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/10 bg-[#121612]/90">
+                            <div className="flex items-center gap-1.5">
+                              <span className="w-2.5 h-2.5 rounded-full bg-white/20" />
+                              <span className="w-2.5 h-2.5 rounded-full bg-white/20" />
+                              <span className="w-2.5 h-2.5 rounded-full bg-[#A3FF00]" />
+                            </div>
+                            <span className="text-[11px] text-neutral-400">tinybench-cli • cpu-eval</span>
+                          </div>
+                          <div className="p-4 space-y-3 text-neutral-300">
+                            <div className="text-[11px]">
+                              <span className="text-[#A3FF00]">$</span> tinybench evaluate --model gemma4:e2b --limit 5
+                            </div>
+                            <div className="space-y-1.5 border-t border-white/10 pt-3 text-[11px]">
+                              {[
+                                { id: "mcq_01", cat: "multiple_choice", lat: "1.82s", ok: true },
+                                { id: "arith_02", cat: "arithmetic", lat: "2.14s", ok: true },
+                                { id: "fact_03", cat: "factual_qa", lat: "1.65s", ok: true },
+                                { id: "instruct_04", cat: "compliance", lat: "1.91s", ok: true },
+                                { id: "struct_05", cat: "json_schema", lat: "2.28s", ok: true },
+                              ].map(row => (
+                                <div key={row.id} className="flex items-center justify-between py-0.5">
+                                  <span className="text-white">{row.id}</span>
+                                  <span className="text-neutral-500">{row.cat}</span>
+                                  <span className="text-neutral-400">{row.lat}</span>
+                                  <span className="text-[#A3FF00] font-bold">PASS</span>
+                                </div>
+                              ))}
+                            </div>
+                            <div className="flex items-center justify-between border-t border-white/10 pt-3 text-[11px]">
+                              <span className="text-neutral-400">ACCURACY <strong className="text-[#A3FF00]">94.2%</strong></span>
+                              <span className="text-neutral-400">PEAK RAM <strong className="text-white">1850 MB</strong></span>
+                            </div>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -979,20 +1047,20 @@
                                 type="text" required placeholder="Your name"
                                 value={contactForm.name}
                                 onChange={e => setContactForm({ ...contactForm, name: e.target.value })}
-                                className={`w-full px-3.5 py-2.5 rounded-md border text-sm outline-none focus:border-[#A3FF00] ${subSurfaceCls}`}
+                                className={`w-full px-3.5 py-2.5 rounded-md border text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A3FF00] focus:border-[#A3FF00] ${subSurfaceCls}`}
                               />
                               <input
                                 type="email" required placeholder="you@example.com"
                                 value={contactForm.email}
                                 onChange={e => setContactForm({ ...contactForm, email: e.target.value })}
-                                className={`w-full px-3.5 py-2.5 rounded-md border text-sm outline-none focus:border-[#A3FF00] ${subSurfaceCls}`}
+                                className={`w-full px-3.5 py-2.5 rounded-md border text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A3FF00] focus:border-[#A3FF00] ${subSurfaceCls}`}
                               />
                             </div>
                             <textarea
                               rows="3" required placeholder="Model request, hardware profile, or feedback..."
                               value={contactForm.message}
                               onChange={e => setContactForm({ ...contactForm, message: e.target.value })}
-                              className={`w-full px-3.5 py-2.5 rounded-md border text-sm resize-none outline-none focus:border-[#A3FF00] ${subSurfaceCls}`}
+                              className={`w-full px-3.5 py-2.5 rounded-md border text-sm resize-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A3FF00] focus:border-[#A3FF00] ${subSurfaceCls}`}
                             />
                             <button
                               type="submit"
@@ -1026,7 +1094,7 @@
                                 const found = availableModelsList.find(m => m.id === e.target.value);
                                 if (found) setSelectedModel(found);
                               }}
-                              className={`w-full px-3.5 py-2.5 rounded-md border font-mono text-xs outline-none focus:border-[#A3FF00] ${subSurfaceCls}`}
+                              className={`w-full px-3.5 py-2.5 rounded-md border font-mono text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A3FF00] focus:border-[#A3FF00] ${subSurfaceCls}`}
                             >
                               {availableModelsList.map(m => (
                                 <option key={m.id} value={m.id}>{m.name} ({m.runtime})</option>
@@ -1047,7 +1115,7 @@
                                 isDark ? 'border-white/15 hover:border-[#A3FF00]' : 'border-[#D4DEC8] hover:border-black'
                               }`}
                             >
-                              Browse 35 Tasks
+                              Browse {datasetItems.length} Tasks
                             </button>
                           </div>
                         </div>
@@ -1065,7 +1133,7 @@
                   <div className="text-xs font-mono uppercase tracking-[0.18em] text-[#A3FF00] font-semibold mb-1">Execution Console</div>
                   <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-2">Run CPU Benchmark</h1>
                   <p className={`text-sm ${mutedText}`}>
-                    Configure decoding parameters and dispatch evaluation to your connected laptop or in-browser simulator.
+                    Configure decoding parameters and dispatch real CPU evaluation to your connected laptop backend.
                   </p>
                 </div>
 
@@ -1077,7 +1145,7 @@
                         <div>
                           <h2 className="font-bold text-base">Laptop Backend (Cloudflare Tunnel)</h2>
                           <p className={`text-xs font-mono ${mutedText}`}>
-                            {backendStatus === "connected" ? `Connected: ${backendUrl}` : "Not connected — fallback runs in-browser simulator"}
+                            {backendStatus === "connected" ? `Connected: ${backendUrl}` : "Not connected — run start_backend.bat or python scripts/serve.py"}
                           </p>
                         </div>
                         <button
@@ -1126,7 +1194,7 @@
                             const found = availableModelsList.find(m => m.id === e.target.value);
                             if (found) setSelectedModel(found);
                           }}
-                          className={`w-full px-3.5 py-2.5 rounded-md border font-mono text-xs outline-none focus:border-[#A3FF00] ${subSurfaceCls}`}
+                          className={`w-full px-3.5 py-2.5 rounded-md border font-mono text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A3FF00] focus:border-[#A3FF00] ${subSurfaceCls}`}
                         >
                           {availableModelsList.map(m => (
                             <option key={m.id} value={m.id}>
@@ -1134,6 +1202,25 @@
                             </option>
                           ))}
                         </select>
+                        {selectedModel.id === "meta-llama/Llama-3.2-1B-Instruct" && (
+                          <div className="mt-3 space-y-1.5">
+                            <label className={`block text-[11px] font-mono ${mutedText}`}>
+                              Hugging Face Token (HF_TOKEN — required only for gated Llama 3.2 1B)
+                            </label>
+                            <input
+                              type="password"
+                              value={hfToken}
+                              onChange={e => setHfToken(e.target.value)}
+                              placeholder="hf_..."
+                              className={`w-full px-3.5 py-2 rounded-md border font-mono text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A3FF00] focus:border-[#A3FF00] ${subSurfaceCls}`}
+                            />
+                          </div>
+                        )}
+                        {selectedModel.id === "HuggingFaceTB/SmolLM2-1.7B-Instruct" && (
+                          <p className={`mt-2 text-[11px] font-mono ${mutedText}`}>
+                            Apache-2.0 open weights — auto-downloads locally on first run without an HF token.
+                          </p>
+                        )}
                       </div>
 
                       <div>
@@ -1187,13 +1274,36 @@
                         </div>
                       </div>
 
-                      <button
-                        onClick={() => executeBenchmark()}
-                        disabled={isBenchmarking}
-                        className="w-full py-3 rounded-md bg-[#A3FF00] hover:bg-[#B5FF26] text-black font-bold text-sm disabled:opacity-50 min-h-[46px]"
-                      >
-                        {isBenchmarking ? `Running Evaluation (${execProgress}%)...` : `Launch CPU Benchmark Run →`}
-                      </button>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => executeBenchmark()}
+                          disabled={isBenchmarking}
+                          className="flex-1 py-3 rounded-md bg-[#A3FF00] hover:bg-[#B5FF26] text-black font-bold text-sm disabled:opacity-50 min-h-[46px]"
+                        >
+                          {isBenchmarking ? `Running Evaluation (${execProgress}%)...` : `Launch CPU Benchmark Run →`}
+                        </button>
+                        {isBenchmarking && backendStatus === "connected" && (
+                          <button
+                            onClick={cancelBenchmark}
+                            className="px-4 py-3 rounded-md border border-rose-500/40 text-rose-400 hover:bg-rose-500/10 font-mono text-xs font-bold min-h-[46px]"
+                          >
+                            Cancel
+                          </button>
+                        )}
+                      </div>
+                      {(isBenchmarking || execProgress > 0) && (
+                        <div className="space-y-1.5">
+                          <div className={`w-full h-1.5 rounded-full overflow-hidden ${isDark ? 'bg-white/10' : 'bg-[#D4DEC8]'}`}>
+                            <div
+                              className="h-full bg-[#A3FF00] transition-all duration-300"
+                              style={{ width: `${execProgress}%` }}
+                            />
+                          </div>
+                          {execPhaseMessage && (
+                            <div className={`text-[11px] font-mono ${mutedText}`}>{execPhaseMessage}</div>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -1281,7 +1391,7 @@
                     <select
                       value={activeRunId}
                       onChange={e => setActiveRunId(e.target.value)}
-                      className={`px-3 py-2 rounded-md border text-xs font-mono font-bold outline-none min-h-[38px] max-w-full ${subSurfaceCls}`}
+                      className={`px-3 py-2 rounded-md border text-xs font-mono font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A3FF00] min-h-[38px] max-w-full ${subSurfaceCls}`}
                     >
                       {runs.map(r => (
                         <option key={r.run_id} value={r.run_id}>{r.model_name} ({r.accuracy}%) — {r.run_id}</option>
@@ -1376,16 +1486,25 @@
                         <th className="p-4 text-right">RAM</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/5">
+                    <tbody className={isDark ? 'divide-y divide-white/5' : 'divide-y divide-[#D4DEC8]/60'}>
                       {availableModelsList.map((m, idx) => (
-                        <tr key={m.id} className="hover:bg-white/5 transition-colors">
+                        <tr
+                          key={m.id}
+                          onClick={() => { setSelectedModel(m); setNavView("run_benchmark"); }}
+                          className={`cursor-pointer transition-colors ${isDark ? 'hover:bg-white/5' : 'hover:bg-black/5'}`}
+                        >
                           <td className="p-4 font-bold">
-                            <span className="text-[#A3FF00] mr-2">#{idx + 1}</span>
+                            <span className={`${accentText} mr-2`}>#{idx + 1}</span>
                             <span>{m.name}</span>
                           </td>
                           <td className={`p-4 ${mutedText}`}>{m.developer}</td>
                           <td className="p-4">{m.parameters}</td>
-                          <td className="p-4 text-right font-bold text-[#A3FF00]">{m.accuracy}%</td>
+                          <td className="p-4 text-right font-bold">
+                            <div className={accentText}>{m.accuracy}%</div>
+                            <div className={`mt-1 h-1 w-20 ml-auto rounded-full overflow-hidden ${isDark ? 'bg-white/10' : 'bg-[#D4DEC8]'}`}>
+                              <div className="h-full bg-[#A3FF00]" style={{ width: `${Math.min(100, m.accuracy)}%` }} />
+                            </div>
+                          </td>
                           <td className="p-4 text-right font-bold">{m.exactMatch}%</td>
                           <td className="p-4 text-right">{m.latencyMs}ms</td>
                           <td className={`p-4 text-right ${mutedText}`}>{m.memoryMb} MB</td>
@@ -1407,66 +1526,118 @@
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  {availableModelsList.map(m => (
-                    <div key={m.id} className={`p-6 rounded-lg border space-y-4 ${surfaceCls}`}>
-                      <div className="flex justify-between items-start gap-3">
-                        <div>
-                          <h2 className="text-lg font-bold">{m.name}</h2>
-                          <span className={`text-xs font-mono ${mutedText}`}>{m.developer} • {m.license}</span>
+                  {availableModelsList.map(m => {
+                    const remoteInfo = remoteModels.find(rm => rm.id === m.id);
+                    return (
+                      <div key={m.id} className={`p-6 rounded-lg border space-y-4 flex flex-col justify-between ${surfaceCls}`}>
+                        <div className="space-y-4">
+                          <div className="flex justify-between items-start gap-3">
+                            <div>
+                              <h2 className="text-lg font-bold">{m.name}</h2>
+                              <span className={`text-xs font-mono ${mutedText}`}>{m.developer} • {m.license}</span>
+                            </div>
+                            <div className="flex flex-col items-end gap-1.5">
+                              <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-[#A3FF00] text-black font-bold">{m.runtime}</span>
+                              {backendStatus === "connected" && remoteInfo && (
+                                <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full border ${
+                                  remoteInfo.is_ready
+                                    ? 'border-emerald-500/40 text-emerald-400 bg-emerald-500/10'
+                                    : 'border-red-500/40 text-red-400 bg-red-500/10'
+                                }`}>
+                                  {remoteInfo.is_ready ? "Ready on Laptop" : "Pull Required"}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          <p className={`text-xs leading-relaxed ${mutedText}`}>{m.description}</p>
                         </div>
-                        <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-[#A3FF00] text-black font-bold">{m.runtime}</span>
+                        <div className="space-y-3">
+                          <div className="grid grid-cols-3 gap-2 text-xs font-mono text-center">
+                            <div className={`p-2.5 rounded border ${subSurfaceCls}`}>
+                              <span className={`block text-[10px] ${mutedText}`}>MIN RAM</span>
+                              <span className={`font-bold ${accentText}`}>{m.minRamMb} MB</span>
+                            </div>
+                            <div className={`p-2.5 rounded border ${subSurfaceCls}`}>
+                              <span className={`block text-[10px] ${mutedText}`}>REC RAM</span>
+                              <span className="font-bold">{m.recRamMb} MB</span>
+                            </div>
+                            <div className={`p-2.5 rounded border ${subSurfaceCls}`}>
+                              <span className={`block text-[10px] ${mutedText}`}>SIZE</span>
+                              <span className="font-bold">{m.downloadSize}</span>
+                            </div>
+                          </div>
+                          <button
+                            onClick={() => { setSelectedModel(m); setNavView("run_benchmark"); }}
+                            className={`w-full py-2 rounded-md border font-mono text-xs font-bold transition-colors min-h-[38px] ${
+                              isDark ? 'border-white/15 hover:border-[#A3FF00] text-[#A3FF00]' : 'border-[#D4DEC8] hover:border-black text-[#3F7800]'
+                            }`}
+                          >
+                            Benchmark {m.name} →
+                          </button>
+                        </div>
                       </div>
-                      <p className={`text-xs leading-relaxed ${mutedText}`}>{m.description}</p>
-                      <div className="grid grid-cols-3 gap-2 text-xs font-mono text-center">
-                        <div className={`p-2.5 rounded border ${subSurfaceCls}`}>
-                          <span className={`block text-[10px] ${mutedText}`}>MIN RAM</span>
-                          <span className="font-bold text-[#A3FF00]">{m.minRamMb} MB</span>
-                        </div>
-                        <div className={`p-2.5 rounded border ${subSurfaceCls}`}>
-                          <span className={`block text-[10px] ${mutedText}`}>REC RAM</span>
-                          <span className="font-bold">{m.recRamMb} MB</span>
-                        </div>
-                        <div className={`p-2.5 rounded border ${subSurfaceCls}`}>
-                          <span className={`block text-[10px] ${mutedText}`}>SIZE</span>
-                          <span className="font-bold">{m.downloadSize}</span>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}
 
             {/* VIEW 6: DATASET EXPLORER */}
-            {navView === "dataset_explorer" && (
-              <div className="max-w-7xl mx-auto px-6 py-12">
-                <div className="mb-8">
-                  <div className="text-xs font-mono uppercase tracking-[0.18em] text-[#A3FF00] font-semibold mb-1">Benchmark Suite</div>
-                  <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-2">basic_v1.jsonl Explorer</h1>
-                  <p className={`text-sm ${mutedText}`}>
-                    Sample items spanning multiple-choice, arithmetic reasoning, exact match, and JSON instruction compliance.
-                  </p>
-                </div>
+            {navView === "dataset_explorer" && (() => {
+              const categories = ["all", ...Array.from(new Set(datasetItems.map(i => i.category)))];
+              const filteredItems = datasetCategoryFilter === "all"
+                ? datasetItems
+                : datasetItems.filter(i => i.category === datasetCategoryFilter);
+              return (
+                <div className="max-w-7xl mx-auto px-6 py-12">
+                  <div className="mb-6">
+                    <div className={`text-xs font-mono uppercase tracking-[0.18em] font-semibold mb-1 ${accentText}`}>Benchmark Suite</div>
+                    <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-2">basic_v1.jsonl Explorer ({datasetItems.length} Tasks)</h1>
+                    <p className={`text-sm ${mutedText}`}>
+                      Full deterministic evaluation suite spanning multiple-choice, arithmetic reasoning, factual QA, instruction compliance, and JSON schema tasks.
+                    </p>
+                  </div>
 
-                <div className="space-y-3">
-                  {DATASET_ITEMS.map((item) => (
-                    <div key={item.task_id} className={`p-5 rounded-lg border space-y-2 ${surfaceCls}`}>
-                      <div className="flex items-center justify-between border-b border-white/10 pb-2 font-mono text-xs">
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-[#A3FF00]">{item.task_id}</span>
-                          <span className={mutedText}>[{item.category}]</span>
+                  <div className="flex flex-wrap gap-2 mb-6">
+                    {categories.map(cat => {
+                      const count = cat === "all" ? datasetItems.length : datasetItems.filter(i => i.category === cat).length;
+                      const active = datasetCategoryFilter === cat;
+                      return (
+                        <button
+                          key={cat}
+                          onClick={() => setDatasetCategoryFilter(cat)}
+                          className={`px-3 py-1.5 rounded-md border text-xs font-mono transition-colors ${
+                            active
+                              ? 'bg-[#A3FF00] border-[#A3FF00] text-black font-bold'
+                              : `${surfaceCls} ${isDark ? 'hover:border-[#A3FF00]' : 'hover:border-black'}`
+                          }`}
+                        >
+                          {cat === "all" ? "All" : cat} ({count})
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="space-y-3">
+                    {filteredItems.map((item) => (
+                      <div key={item.task_id} className={`p-5 rounded-lg border space-y-2 ${surfaceCls}`}>
+                        <div className={`flex items-center justify-between border-b pb-2 font-mono text-xs ${borderCls}`}>
+                          <div className="flex items-center gap-2">
+                            <span className={`font-bold ${accentText}`}>{item.task_id}</span>
+                            <span className={mutedText}>[{item.category}]</span>
+                          </div>
+                          <span className={mutedText}>{item.scoring_method}</span>
                         </div>
-                        <span className={mutedText}>{item.scoring_method}</span>
+                        <pre className={`p-3 rounded border font-mono text-xs whitespace-pre-wrap ${subSurfaceCls}`}>{item.prompt}</pre>
+                        <div className={`text-xs font-mono ${mutedText}`}>
+                          Expected: <strong className={accentText}>{String(item.expected_answer)}</strong>
+                        </div>
                       </div>
-                      <pre className={`p-3 rounded border font-mono text-xs whitespace-pre-wrap ${subSurfaceCls}`}>{item.prompt}</pre>
-                      <div className={`text-xs font-mono ${mutedText}`}>
-                        Expected: <strong className="text-[#A3FF00]">{item.expected_answer}</strong>
-                      </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
 
           </main>
 
@@ -1530,7 +1701,7 @@
                         value={backendUrl}
                         onChange={e => setBackendUrl(e.target.value)}
                         placeholder="https://your-tunnel.trycloudflare.com or http://127.0.0.1:8000"
-                        className={`flex-1 px-3.5 py-2.5 text-xs font-mono rounded-md border outline-none focus:border-[#A3FF00] ${subSurfaceCls}`}
+                        className={`flex-1 px-3.5 py-2.5 text-xs font-mono rounded-md border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A3FF00] focus:border-[#A3FF00] ${subSurfaceCls}`}
                       />
                       <button
                         onClick={() => connectBackend(backendUrl)}
